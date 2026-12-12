@@ -29,11 +29,12 @@ RUNNER  := $(PY) scripts/runner.py --timeout $(TIMEOUT) --mem-kb $(MEM_KB)
 PVLIBS  := -lib lib/primitives -lib lib/wireguard_core
 PVDIR   := models/proverif
 PVQ     := 20_secrecy 21_forward_secrecy 22_pq_forward_secrecy 23_pq_fs_nopsk \
-           24a_aliveness 24b_agreement 24c_inj_agreement \
+           24a_aliveness 24b_agreement 24c_inj_agreement 24d_inj_begin \
            25a_kci_commit 25b_kci_complete
 PVKEM   := pq/30_kem_psk_ideal pq/31_kem_psk_reencap
-TAMLEM  := executable session_key_secrecy forward_secrecy agreement_responder \
-           kci_responder_commit kci_responder_complete
+TAMLEM  := executable two_honest_sessions_executable session_key_secrecy \
+           forward_secrecy agreement_responder inj_agreement_responder_commit \
+           ts_monotonic_responder kci_responder_commit kci_responder_complete
 
 .PHONY: all everything install doctor check figures tables wire-doc \
         summary verify verify-proverif verify-tamarin clean distclean help

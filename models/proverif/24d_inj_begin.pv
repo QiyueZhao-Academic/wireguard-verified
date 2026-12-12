@@ -1,0 +1,24 @@
+(* P5d -- first-message injective agreement at the responder commitment point
+   (WireGuard whitepaper §5.1, "Silence is a Virtue").
+
+   Unlike 24c (which checks ResponderDone after the first encrypted transport
+   record), this query checks replay resistance at ResponderBegin itself:
+   with the per-peer TAI64N timestamp check in wireguard_core.pvl, replaying
+   a single honest Message 1 cannot force the responder to commit fresh
+   ephemeral keys twice for the same initiation.  Because Responder accepts
+   initiations from any public key Si, HonestPeer(SA) restricts the check to
+   the uncompromised initiator SA. *)
+
+event HonestPeer(G).
+
+query si: G, sr: G, ki: key, kr: key;
+      inj-event(ResponderBegin(si, sr, ki, kr)) && event(HonestPeer(si))
+      ==> inj-event(InitiatorBegin(si, sr)).
+
+process
+  new siA: exponent; let SA = pk(siA) in
+  new srB: exponent; let SB = pk(srB) in
+  new psk: key;
+  event HonestPeer(SA);
+  out(net, (SA, SB));
+  ( (!Initiator(siA, SA, SB, psk)) | (!Responder(srB, SB, psk)) )

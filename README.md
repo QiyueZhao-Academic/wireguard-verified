@@ -54,12 +54,12 @@
 
 | | ProVerif 2.05 | Tamarin 1.12.0 |
 |---|:---:|:---:|
-| Properties | 12 | 6 |
-| Proved | 6 | 5 |
-| Attack found | 2 | 1 |
+| Properties | 13 | 9 |
+| Proved | 9 | 8 |
+| Attack found | 3 | 1 |
 | Inconclusive | 1 | 0 |
-| Non-terminating (300 s budget) | 3 | 0 |
-| Time to a verdict | < 1–24 s | 2–3 s |
+| Non-terminating (300 s budget) | 0 | 0 |
+| Time to a verdict | < 1–109 s | 4–14 s |
 
 | Key exchange in the initiation | Initiation size | Against the 1232 B IPv6 guarantee |
 |---|---:|---|
@@ -71,7 +71,7 @@
 Attack traces for P4c and S6a are in [`results/traces/`](results/traces/).
 
 <details>
-<summary><b>Full result matrix (18 properties), generated from <code>results/results.json</code></b></summary>
+<summary><b>Full result matrix (22 properties), generated from <code>results/results.json</code></b></summary>
 
 <!-- BEGIN GENERATED RESULTS -->
 | ID | Property | Tool | Outcome |
@@ -80,18 +80,22 @@ Attack traces for P4c and S6a are in [`results/traces/`](results/traces/).
 | P3 | Forward secrecy | ProVerif | proved |
 | P4 | Post-quantum forward secrecy (psk) | ProVerif | proved |
 | P4c | same, psk absent (control) | ProVerif | attack found |
-| P5a | Agreement, responder to initiator | ProVerif | non-terminating |
+| P5a | Agreement, responder to initiator | ProVerif | proved |
 | P5b | Agreement, initiator to responder | ProVerif | proved |
 | P5c | Injective agreement / replay (P9) | ProVerif | proved |
-| P6a | KCI, commitment level | ProVerif | non-terminating |
-| P6b | KCI, completion level | ProVerif | non-terminating |
+| P5d | Injective agreement at commitment (msg 1) | ProVerif | proved |
+| P6a | KCI, commitment level | ProVerif | attack found |
+| P6b | KCI, completion level | ProVerif | proved |
 | P12a | KEM-derived psk secrecy, K-PK binding | ProVerif | proved |
 | P12b | same, binding absent (control) | ProVerif | attack found |
 | P12c | KEM-derived psk, responder-view soundness | ProVerif | inconclusive |
 | S0 | Model admits an honest run | Tamarin | proved |
+| S0b | Model admits two consecutive honest runs | Tamarin | proved |
 | S1 | Session-key secrecy | Tamarin | proved |
 | S3 | Forward secrecy | Tamarin | proved |
 | S5 | Agreement, no compromise | Tamarin | proved |
+| S5b | Injective agreement at commitment (msg 1) | Tamarin | proved |
+| S5c | Timestamp monotonicity (out-of-order replay) | Tamarin | proved |
 | S6a | KCI, commitment level | Tamarin | attack found |
 | S6b | KCI, completion level | Tamarin | proved |
 <!-- END GENERATED RESULTS -->
@@ -105,11 +109,11 @@ wireguard-verified/
 ├── Technical Report.pdf    technical report (LNCS format, 17 pages)
 ├── run.sh                  one command: install, verify, figures, tables
 ├── Makefile                individual steps (make help)
-├── expectations.yaml       expected verdict for each of the 18 properties
+├── expectations.yaml       expected verdict for each of the 22 properties
 ├── models/
 │   ├── proverif/           ProVerif queries and the shared handshake library (lib/)
 │   │   └── pq/             KEM-derived pre-shared key models
-│   └── tamarin/            Tamarin theory (6 lemmas)
+│   └── tamarin/            Tamarin theory (9 lemmas)
 ├── results/
 │   ├── results.json        machine-readable verdicts
 │   ├── raw/                verbatim prover output

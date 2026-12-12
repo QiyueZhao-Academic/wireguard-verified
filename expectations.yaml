@@ -62,12 +62,13 @@ queries:
     model: proverif/24a_aliveness.pv
     query: "event(InitiatorDone(...)) ==> event(ResponderBegin(...))"
     property: P5a
-    expect: nonterminating
+    expect: proved
     tier: local
-    budget: {seconds: 250, mem: 2800M}
+    budget: {seconds: 300, mem: 2800M}
     note: >
-      Agreement in the responder-to-initiator direction. Saturation exhausts
-      the budget; three formulations were tried. See docs/model-notes.md.
+      Agreement in the responder-to-initiator direction. Resolved via four
+      sound nounif selection-function hints on pk/dh/g2b/k2b (does not weaken
+      the attacker or alter protocol semantics). See docs/model-notes.md.
 
   - tool: proverif
     model: proverif/24b_agreement.pv
@@ -90,25 +91,39 @@ queries:
       initiation would yield two completions against one initiator run.
 
   - tool: proverif
+    model: proverif/24d_inj_begin.pv
+    query: "inj-event(ResponderBegin(...)) && event(HonestPeer(...)) ==> inj-event(InitiatorBegin(...))"
+    property: P5d
+    expect: proved
+    tier: local
+    budget: {seconds: 300, mem: 2800M}
+    note: >
+      First-message injective agreement at the responder commitment point
+      (Whitepaper §5.1). Fails by Message-1 replay without the per-peer TAI64N
+      timestamp check and holds once ResponderAcceptTs is enforced.
+
+  - tool: proverif
     model: proverif/25a_kci_commit.pv
     query: "event(ResponderBegin(...)) ==> event(InitiatorBegin(...))"
     property: P6a
-    expect: nonterminating
+    expect: attack_found
     tier: local
-    budget: {seconds: 250, mem: 2800M}
+    budget: {seconds: 300, mem: 2800M}
     note: >
-      Leaking the responder scalar unlocks every responder-side DH term for
-      the attacker and saturation diverges, even bounded to one initiator
-      session. Delegated to Tamarin in the tool-comparison discussion.
+      With `new er` hoisted above `in(net, ...)` in wireguard_core.pvl to
+      avoid Skolemising mac1/AEAD terms inside er, ProVerif now decides P6a
+      natively within budget and produces a concrete KCI trace matching S6a.
 
   - tool: proverif
     model: proverif/25b_kci_complete.pv
     query: "event(ResponderDone(...)) ==> event(InitiatorBegin(...))"
     property: P6b
-    expect: nonterminating
+    expect: proved
     tier: local
-    budget: {seconds: 250, mem: 2800M}
-    note: Same cause as P6a.
+    budget: {seconds: 300, mem: 2800M}
+    note: >
+      Decided natively within budget after hoisting `new er` above `in(net, ...)`
+      in wireguard_core.pvl; matches Tamarin S6b (proved).
 
   - tool: proverif
     model: proverif/pq/30_kem_psk_ideal.pv
@@ -140,6 +155,17 @@ queries:
     note: >
       Sanity: the model admits a complete honest run. Without it, a vacuous
       proof is indistinguishable from a model in which no rule can fire.
+
+  - tool: tamarin
+    model: tamarin/40_wireguard_state.spthy
+    query: two_honest_sessions_executable
+    property: S0b
+    expect: proved
+    tier: local
+    budget: {seconds: 600, mem: 2800M}
+    note: >
+      Non-vacuity sanity for mac1/mac1r verification and the per-peer timestamp
+      restrictions: the same honest peer pair can complete two consecutive runs.
 
   - tool: proverif
     model: proverif/pq/30_kem_psk_ideal.pv
@@ -184,6 +210,28 @@ queries:
       Agreement with no compromise. Distinct from P5a, which quantifies in the
       opposite direction; the two are not the same property in different
       notation.
+
+  - tool: tamarin
+    model: tamarin/40_wireguard_state.spthy
+    query: inj_agreement_responder_commit
+    property: S5b
+    expect: proved
+    tier: local
+    budget: {seconds: 600, mem: 2800M}
+    note: >
+      First-message injective agreement at responder commitment (R_Done),
+      counterpart to P5d. Fails by Message-1 replay without Timestamp_Unique.
+
+  - tool: tamarin
+    model: tamarin/40_wireguard_state.spthy
+    query: ts_monotonic_responder
+    property: S5c
+    expect: proved
+    tier: local
+    budget: {seconds: 600, mem: 2800M}
+    note: >
+      Per-peer timestamp monotonicity (Whitepaper §5.1): once the responder
+      accepts a newer honest initiation, an older one cannot be accepted later.
 
   - tool: tamarin
     model: tamarin/40_wireguard_state.spthy

@@ -1,0 +1,1481 @@
+[runner] tamarin-prover --prove=two_honest_sessions_executable --derivcheck-timeout=0 40_wireguard_state.spthy
+[runner] wall-clock budget: 300 s
+[runner] address-space cap: none requested
+[runner] ---- verifier output follows ----
+maude tool: 'maude'
+ checking version: 2.7.1. OK.
+ checking installation: OK.
+[Theory WireGuard_IKpsk2] Theory loaded
+[Theory WireGuard_IKpsk2] Theory translated
+[Theory WireGuard_IKpsk2] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory WireGuard_IKpsk2
+
+begin
+
+// Function signature and definition of the equational theory E
+
+builtins: diffie-hellman
+functions: aead/3, fst/1, hT1/2, hT2/3, hT3/4, hT4/5, hT5/6, kdf1/2,
+           kdf2a/2, kdf2b/2, kdf3a/2, kdf3b/2, kdf3c/2, mac/2, pair/2, snd/1
+equations: fst(<x.1, x.2>) = x.1, snd(<x.1, x.2>) = x.2
+
+rule (modulo E) Register_Static:
+   [ Fr( ~s ) ]
+  --[ RegisterStatic( $A ) ]->
+   [ !Ltk( $A, ~s ), !Pk( $A, 'g'^~s ), Out( 'g'^~s ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Register_Psk:
+   [ Fr( ~psk ) ] --[ RegisterPsk( $A, $B ) ]-> [ !Psk( $A, $B, ~psk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Ltk:
+   [ !Ltk( A, s ) ] --[ RevealLtk( A ) ]-> [ Out( s ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Reveal_Psk:
+   [ !Psk( A, B, psk ) ] --[ RevealPsk( A, B ) ]-> [ Out( psk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) I_1:
+   [ Fr( ~ei ), Fr( ~ts ), !Ltk( $I, ~si ), !Pk( $R, pkR ) ]
+  --[ I_Begin( $I, $R, 'g'^~si, pkR ), I_SentTs( 'g'^~si, pkR, ~ts ) ]->
+   [
+   Out( <'g'^~ei, 
+         aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei)), 
+         aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), pkR^~ei), pkR^~si), ~ts,
+              hT2(pkR, 'g'^~ei,
+                  aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si,
+                       hT1(pkR, 'g'^~ei)))), 
+         mac(hT1('mac1', pkR),
+             <'g'^~ei, 
+              aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei)), 
+              aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), pkR^~ei), pkR^~si), ~ts,
+                   hT2(pkR, 'g'^~ei,
+                       aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei))))
+             >)
+        >
+   ),
+   St_I_1( $I, $R, ~si, pkR, ~ei,
+           kdf2a(kdf2a(kdf1('ck0', 'g'^~ei), pkR^~ei), pkR^~si),
+           hT3(pkR, 'g'^~ei,
+               aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei)),
+               aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), pkR^~ei), pkR^~si), ~ts,
+                    hT2(pkR, 'g'^~ei,
+                        aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei)))))
+   )
+   ]
+
+  /*
+  rule (modulo AC) I_1:
+     [ Fr( ~ei ), Fr( ~ts ), !Ltk( $I, ~si ), !Pk( $R, pkR ) ]
+    --[ I_Begin( $I, $R, 'g'^~si, pkR ), I_SentTs( 'g'^~si, pkR, ~ts ) ]->
+     [
+     Out( <'g'^~ei, 
+           aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)), 
+           aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), z), z.1), ~ts,
+                hT2(pkR, 'g'^~ei,
+                    aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)))), 
+           mac(hT1('mac1', pkR),
+               <'g'^~ei, 
+                aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)), 
+                aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), z), z.1), ~ts,
+                     hT2(pkR, 'g'^~ei,
+                         aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei))))
+               >)
+          >
+     ),
+     St_I_1( $I, $R, ~si, pkR, ~ei,
+             kdf2a(kdf2a(kdf1('ck0', 'g'^~ei), z), z.1),
+             hT3(pkR, 'g'^~ei,
+                 aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)),
+                 aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), z), z.1), ~ts,
+                      hT2(pkR, 'g'^~ei,
+                          aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)))))
+     )
+     ]
+    variants (modulo AC)
+    1. ~ei   = ~ei.16
+       ~si   = ~si.17
+       pkR   = pkR.19
+       z     = pkR.19^~ei.16
+       z.1   = pkR.19^~si.17
+    
+    2. ~ei   = ~ei.21
+       ~si   = ~si.22
+       pkR   = z.29^inv(~si.22)
+       z     = z.29^(~ei.21*inv(~si.22))
+       z.1   = z.29
+    
+    3. ~ei   = ~ei.140
+       ~si   = ~si.141
+       pkR   = x.275^x.276
+       z     = x.275^(~ei.140*x.276)
+       z.1   = x.275^(~si.141*x.276)
+    
+    4. ~ei   = ~ei.142
+       ~si   = ~si.143
+       pkR   = x.279^inv((~si.143*x.280))
+       z     = x.279^(~ei.142*inv((~si.143*x.280)))
+       z.1   = x.279^inv(x.280)
+    
+    5. ~ei   = ~ei.142
+       ~si   = ~si.143
+       pkR   = x.279^(x.280*inv(~si.143))
+       z     = x.279^(~ei.142*x.280*inv(~si.143))
+       z.1   = x.279^x.280
+    
+    6. ~ei   = ~ei.143
+       ~si   = ~si.144
+       pkR   = x.280^(x.281*inv((~si.144*x.282)))
+       z     = x.280^(~ei.143*x.281*inv((~si.144*x.282)))
+       z.1   = x.280^(x.281*inv(x.282))
+    
+    7. pkR   = DH_neutral
+       z     = DH_neutral
+       z.1   = DH_neutral
+  */
+
+rule (modulo E) R_1:
+   [
+   Fr( ~er ), !Ltk( $R, ~sr ), !Pk( $I, pkI ), !Psk( $I, $R, psk ),
+   In( <Ei, aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)), 
+        aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+             hT2('g'^~sr, Ei,
+                 aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)))), 
+        mac(hT1('mac1', 'g'^~sr),
+            <Ei, aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)), 
+             aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+                  hT2('g'^~sr, Ei,
+                      aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei))))
+            >)
+       >
+   )
+   ]
+  --[
+  R_Done( $I, $R, pkI, 'g'^~sr,
+          kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                           pkI^~sr),
+                                     'g'^~er),
+                                Ei^~er),
+                           pkI^~er),
+                      psk),
+                'kempty'),
+          kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                           pkI^~sr),
+                                     'g'^~er),
+                                Ei^~er),
+                           pkI^~er),
+                      psk),
+                'kempty')
+  ),
+  R_AcceptTs( $R, pkI, ts ),
+  SessionKey( $R,
+              kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                               pkI^~sr),
+                                         'g'^~er),
+                                    Ei^~er),
+                               pkI^~er),
+                          psk),
+                    'kempty')
+  ),
+  SessionKey( $R,
+              kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                               pkI^~sr),
+                                         'g'^~er),
+                                    Ei^~er),
+                               pkI^~er),
+                          psk),
+                    'kempty')
+  ),
+  UsesPsk( $I, $R )
+  ]->
+   [
+   Out( <'g'^~er, 
+         aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                   'g'^~er),
+                              Ei^~er),
+                         pkI^~er),
+                    psk),
+              'empty',
+              hT5('g'^~sr, Ei,
+                  aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)),
+                  aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+                       hT2('g'^~sr, Ei,
+                           aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)))),
+                  'g'^~er,
+                  kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                       'g'^~er),
+                                  Ei^~er),
+                             pkI^~er),
+                        psk))), 
+         mac(hT1('mac1', pkI),
+             <'g'^~er, 
+              aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                        'g'^~er),
+                                   Ei^~er),
+                              pkI^~er),
+                         psk),
+                   'empty',
+                   hT5('g'^~sr, Ei,
+                       aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)),
+                       aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+                            hT2('g'^~sr, Ei,
+                                aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)))),
+                       'g'^~er,
+                       kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                            'g'^~er),
+                                       Ei^~er),
+                                  pkI^~er),
+                             psk)))
+             >)
+        >
+   ),
+   !Session_R( $I, $R,
+               kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                                pkI^~sr),
+                                          'g'^~er),
+                                     Ei^~er),
+                                pkI^~er),
+                           psk),
+                     'kempty'),
+               kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
+                                                pkI^~sr),
+                                          'g'^~er),
+                                     Ei^~er),
+                                pkI^~er),
+                           psk),
+                     'kempty')
+   )
+   ]
+
+  /*
+  rule (modulo AC) R_1:
+     [
+     Fr( ~er ), !Ltk( $R, ~sr ), !Pk( $I, pkI ), !Psk( $I, $R, psk ),
+     In( <Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)), 
+          aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+               hT2('g'^~sr, Ei,
+                   aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)))), 
+          mac(hT1('mac1', 'g'^~sr),
+              <Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)), 
+               aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+                    hT2('g'^~sr, Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei))))
+              >)
+         >
+     )
+     ]
+    --[
+    R_Done( $I, $R, pkI, 'g'^~sr,
+            kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                       'g'^~er),
+                                  z.2),
+                             z.3),
+                        psk),
+                  'kempty'),
+            kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                       'g'^~er),
+                                  z.2),
+                             z.3),
+                        psk),
+                  'kempty')
+    ),
+    R_AcceptTs( $R, pkI, ts ),
+    SessionKey( $R,
+                kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                           'g'^~er),
+                                      z.2),
+                                 z.3),
+                            psk),
+                      'kempty')
+    ),
+    SessionKey( $R,
+                kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                           'g'^~er),
+                                      z.2),
+                                 z.3),
+                            psk),
+                      'kempty')
+    ),
+    UsesPsk( $I, $R )
+    ]->
+     [
+     Out( <'g'^~er, 
+           aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                     'g'^~er),
+                                z.2),
+                           z.3),
+                      psk),
+                'empty',
+                hT5('g'^~sr, Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)),
+                    aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+                         hT2('g'^~sr, Ei,
+                             aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)))),
+                    'g'^~er,
+                    kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1), 'g'^~er),
+                                    z.2),
+                               z.3),
+                          psk))), 
+           mac(hT1('mac1', pkI),
+               <'g'^~er, 
+                aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                          'g'^~er),
+                                     z.2),
+                                z.3),
+                           psk),
+                     'empty',
+                     hT5('g'^~sr, Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)),
+                         aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+                              hT2('g'^~sr, Ei,
+                                  aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)))),
+                         'g'^~er,
+                         kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1), 'g'^~er),
+                                         z.2),
+                                    z.3),
+                               psk)))
+               >)
+          >
+     ),
+     !Session_R( $I, $R,
+                 kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                            'g'^~er),
+                                       z.2),
+                                  z.3),
+                             psk),
+                       'kempty'),
+                 kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                            'g'^~er),
+                                       z.2),
+                                  z.3),
+                             psk),
+                       'kempty')
+     )
+     ]
+    variants (modulo AC)
+     1. ~er   = ~er.20
+        ~sr   = ~sr.21
+        Ei    = Ei.22
+        pkI   = DH_neutral
+        z     = Ei.22^~sr.21
+        z.1   = DH_neutral
+        z.2   = Ei.22^~er.20
+        z.3   = DH_neutral
+    
+     2. ~er   = ~er.21
+        ~sr   = ~sr.22
+        Ei    = Ei.23
+        pkI   = pkI.24
+        z     = Ei.23^~sr.22
+        z.1   = pkI.24^~sr.22
+        z.2   = Ei.23^~er.21
+        z.3   = pkI.24^~er.21
+    
+     3. ~er   = ~er.21
+        ~sr   = ~sr.22
+        Ei    = DH_neutral
+        pkI   = pkI.24
+        z     = DH_neutral
+        z.1   = pkI.24^~sr.22
+        z.2   = DH_neutral
+        z.3   = pkI.24^~er.21
+    
+     4. ~er   = ~er.25
+        ~sr   = ~sr.26
+        Ei    = z.32^inv(~sr.26)
+        pkI   = pkI.28
+        z     = z.32
+        z.1   = pkI.28^~sr.26
+        z.2   = z.32^(~er.25*inv(~sr.26))
+        z.3   = pkI.28^~er.25
+    
+     5. ~er   = ~er.25
+        ~sr   = ~sr.26
+        Ei    = z.32^inv(~sr.26)
+        pkI   = DH_neutral
+        z     = z.32
+        z.1   = DH_neutral
+        z.2   = z.32^(~er.25*inv(~sr.26))
+        z.3   = DH_neutral
+    
+     6. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = Ei.29
+        pkI   = z.36^inv(~sr.28)
+        z     = Ei.29^~sr.28
+        z.1   = z.36
+        z.2   = Ei.29^~er.27
+        z.3   = z.36^(~er.27*inv(~sr.28))
+    
+     7. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = DH_neutral
+        pkI   = z.36^inv(~sr.28)
+        z     = DH_neutral
+        z.1   = z.36
+        z.2   = DH_neutral
+        z.3   = z.36^(~er.27*inv(~sr.28))
+    
+     8. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = z.34^inv(~sr.28)
+        pkI   = z.36^inv(~sr.28)
+        z     = z.34
+        z.1   = z.36
+        z.2   = z.34^(~er.27*inv(~sr.28))
+        z.3   = z.36^(~er.27*inv(~sr.28))
+    
+     9. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = Ei.238
+        pkI   = x.467^x.468
+        z     = Ei.238^~sr.237
+        z.1   = x.467^(~sr.237*x.468)
+        z.2   = Ei.238^~er.236
+        z.3   = x.467^(~er.236*x.468)
+    
+    10. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = DH_neutral
+        pkI   = x.467^x.468
+        z     = DH_neutral
+        z.1   = x.467^(~sr.237*x.468)
+        z.2   = DH_neutral
+        z.3   = x.467^(~er.236*x.468)
+    
+    11. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = x.467^x.468
+        pkI   = pkI.239
+        z     = x.467^(~sr.237*x.468)
+        z.1   = pkI.239^~sr.237
+        z.2   = x.467^(~er.236*x.468)
+        z.3   = pkI.239^~er.236
+    
+    12. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = x.467^x.468
+        pkI   = DH_neutral
+        z     = x.467^(~sr.237*x.468)
+        z.1   = DH_neutral
+        z.2   = x.467^(~er.236*x.468)
+        z.3   = DH_neutral
+    
+    13. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = DH_neutral
+        pkI   = x.469^inv((~sr.238*x.470))
+        z     = DH_neutral
+        z.1   = x.469^inv(x.470)
+        z.2   = DH_neutral
+        z.3   = x.469^(~er.237*inv((~sr.238*x.470)))
+    
+    14. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = DH_neutral
+        pkI   = x.469^(x.470*inv(~sr.238))
+        z     = DH_neutral
+        z.1   = x.469^x.470
+        z.2   = DH_neutral
+        z.3   = x.469^(~er.237*x.470*inv(~sr.238))
+    
+    15. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^x.470
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^(~sr.238*x.470)
+        z.1   = z.246
+        z.2   = x.469^(~er.237*x.470)
+        z.3   = z.246^(~er.237*inv(~sr.238))
+    
+    16. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
+        pkI   = pkI.240
+        z     = x.469^inv(x.470)
+        z.1   = pkI.240^~sr.238
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
+        z.3   = pkI.240^~er.237
+    
+    17. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
+        pkI   = DH_neutral
+        z     = x.469^inv(x.470)
+        z.1   = DH_neutral
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
+        z.3   = DH_neutral
+    
+    18. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^inv(x.470)
+        z.1   = z.246
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
+        z.3   = z.246^(~er.237*inv(~sr.238))
+    
+    19. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
+        pkI   = pkI.240
+        z     = x.469^x.470
+        z.1   = pkI.240^~sr.238
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
+        z.3   = pkI.240^~er.237
+    
+    20. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
+        pkI   = DH_neutral
+        z     = x.469^x.470
+        z.1   = DH_neutral
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
+        z.3   = DH_neutral
+    
+    21. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^x.470
+        z.1   = z.246
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
+        z.3   = z.246^(~er.237*inv(~sr.238))
+    
+    22. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = Ei.240
+        pkI   = x.471^inv((~sr.239*x.472))
+        z     = Ei.240^~sr.239
+        z.1   = x.471^inv(x.472)
+        z.2   = Ei.240^~er.238
+        z.3   = x.471^(~er.238*inv((~sr.239*x.472)))
+    
+    23. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = Ei.240
+        pkI   = x.471^(x.472*inv(~sr.239))
+        z     = Ei.240^~sr.239
+        z.1   = x.471^x.472
+        z.2   = Ei.240^~er.238
+        z.3   = x.471^(~er.238*x.472*inv(~sr.239))
+    
+    24. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = DH_neutral
+        pkI   = x.470^(x.471*inv((~sr.239*x.472)))
+        z     = DH_neutral
+        z.1   = x.470^(x.471*inv(x.472))
+        z.2   = DH_neutral
+        z.3   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+    
+    25. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^x.472
+        z     = z.245
+        z.1   = x.471^(~sr.239*x.472)
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*x.472)
+    
+    26. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^inv((~sr.239*x.472))
+        z     = z.245
+        z.1   = x.471^inv(x.472)
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*inv((~sr.239*x.472)))
+    
+    27. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^(x.472*inv(~sr.239))
+        z     = z.245
+        z.1   = x.471^x.472
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*x.472*inv(~sr.239))
+    
+    28. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.469^x.470
+        pkI   = x.471^x.472
+        z     = x.469^(~sr.239*x.470)
+        z.1   = x.471^(~sr.239*x.472)
+        z.2   = x.469^(~er.238*x.470)
+        z.3   = x.471^(~er.238*x.472)
+    
+    29. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
+        pkI   = pkI.241
+        z     = x.470^(x.471*inv(x.472))
+        z.1   = pkI.241^~sr.239
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+        z.3   = pkI.241^~er.238
+    
+    30. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
+        pkI   = DH_neutral
+        z     = x.470^(x.471*inv(x.472))
+        z.1   = DH_neutral
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+        z.3   = DH_neutral
+    
+    31. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
+        pkI   = z.247^inv(~sr.239)
+        z     = x.470^(x.471*inv(x.472))
+        z.1   = z.247
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+        z.3   = z.247^(~er.238*inv(~sr.239))
+    
+    32. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = Ei.241
+        pkI   = x.472^(x.473*inv((~sr.240*x.474)))
+        z     = Ei.241^~sr.240
+        z.1   = x.472^(x.473*inv(x.474))
+        z.2   = Ei.241^~er.239
+        z.3   = x.472^(~er.239*x.473*inv((~sr.240*x.474)))
+    
+    33. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = z.246^inv(~sr.240)
+        pkI   = x.472^(x.473*inv((~sr.240*x.474)))
+        z     = z.246
+        z.1   = x.472^(x.473*inv(x.474))
+        z.2   = z.246^(~er.239*inv(~sr.240))
+        z.3   = x.472^(~er.239*x.473*inv((~sr.240*x.474)))
+    
+    34. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^x.472
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^(~sr.240*x.472)
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*x.472)
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
+    
+    35. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^x.472
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^(~sr.240*x.472)
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*x.472)
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
+    
+    36. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^x.474
+        z     = x.471^inv(x.472)
+        z.1   = x.473^(~sr.240*x.474)
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*x.474)
+    
+    37. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^inv(x.472)
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
+    
+    38. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^inv(x.472)
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
+    
+    39. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^x.474
+        z     = x.471^x.472
+        z.1   = x.473^(~sr.240*x.474)
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*x.474)
+    
+    40. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^x.472
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
+    
+    41. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^x.472
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
+    
+    42. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^x.473
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^(~sr.241*x.473)
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*x.473)
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
+    
+    43. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^inv((~sr.241*x.473))
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^inv(x.473)
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*inv((~sr.241*x.473)))
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
+    
+    44. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv(~sr.241))
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^x.473
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*x.473*inv(~sr.241))
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
+    
+    45. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^x.476
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^(~sr.241*x.476)
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*x.476)
+    
+    46. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^inv((~sr.241*x.476))
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^inv(x.476)
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*inv((~sr.241*x.476)))
+    
+    47. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^(x.476*inv(~sr.241))
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^x.476
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*x.476*inv(~sr.241))
+    
+    48. ~er   = ~er.241
+        ~sr   = ~sr.242
+        Ei    = x.473^(x.474*inv((~sr.242*x.475)))
+        pkI   = x.476^(x.477*inv((~sr.242*x.478)))
+        z     = x.473^(x.474*inv(x.475))
+        z.1   = x.476^(x.477*inv(x.478))
+        z.2   = x.473^(~er.241*x.474*inv((~sr.242*x.475)))
+        z.3   = x.476^(~er.241*x.477*inv((~sr.242*x.478)))
+    
+    49. Ei    = DH_neutral
+        pkI   = DH_neutral
+        z     = DH_neutral
+        z.1   = DH_neutral
+        z.2   = DH_neutral
+        z.3   = DH_neutral
+  */
+
+rule (modulo E) I_2:
+   [
+   St_I_1( $I, $R, ~si, pkR, ~ei, ck3, hT3(pkR, 'g'^~ei, msgS, msgT) ),
+   !Psk( $I, $R, psk ),
+   In( <Er, 
+        aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'empty',
+             hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                 kdf3b(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk))), 
+        mac(hT1('mac1', 'g'^~si),
+            <Er, 
+             aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'empty',
+                  hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                      kdf3b(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk)))
+            >)
+       >
+   )
+   ]
+  --[
+  I_Done( $I, $R, 'g'^~si, pkR,
+          kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty'),
+          kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty')
+  ),
+  SessionKey( $I,
+              kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty')
+  ),
+  SessionKey( $I,
+              kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty')
+  )
+  ]->
+   [
+   !Session_I( $I, $R,
+               kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty'),
+               kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'kempty')
+   )
+   ]
+
+  /*
+  rule (modulo AC) I_2:
+     [
+     St_I_1( $I, $R, ~si, pkR, ~ei, ck3, hT3(pkR, 'g'^~ei, msgS, msgT) ),
+     !Psk( $I, $R, psk ),
+     In( <Er, 
+          aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'empty',
+               hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                   kdf3b(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk))), 
+          mac(hT1('mac1', 'g'^~si),
+              <Er, 
+               aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'empty',
+                    hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                        kdf3b(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk)))
+              >)
+         >
+     )
+     ]
+    --[
+    I_Done( $I, $R, 'g'^~si, pkR,
+            kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty'),
+            kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty')
+    ),
+    SessionKey( $I,
+                kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty')
+    ),
+    SessionKey( $I,
+                kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty')
+    )
+    ]->
+     [
+     !Session_I( $I, $R,
+                 kdf2a(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty'),
+                 kdf2b(kdf3a(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'kempty')
+     )
+     ]
+    variants (modulo AC)
+     1. ~ei   = ~ei.17
+        ~si   = ~si.18
+        Er    = Er.19
+        z     = Er.19^~ei.17
+        z.1   = Er.19^~si.18
+    
+     2. ~ei   = ~ei.24
+        ~si   = ~ei.24
+        Er    = z.33^inv(~ei.24)
+        z     = z.33
+        z.1   = z.33
+    
+     3. ~ei   = ~ei.24
+        ~si   = ~si.25
+        Er    = z.33^inv(~ei.24)
+        z     = z.33
+        z.1   = z.33^(~si.25*inv(~ei.24))
+    
+     4. ~ei   = ~ei.25
+        ~si   = ~si.26
+        Er    = z.35^inv(~si.26)
+        z     = z.35^(~ei.25*inv(~si.26))
+        z.1   = z.35
+    
+     5. ~ei   = ~ei.206
+        ~si   = ~si.207
+        Er    = x.407^x.408
+        z     = x.407^(~ei.206*x.408)
+        z.1   = x.407^(~si.207*x.408)
+    
+     6. ~ei   = ~ei.207
+        ~si   = ~ei.207
+        Er    = x.409^inv((~ei.207*x.410))
+        z     = x.409^inv(x.410)
+        z.1   = x.409^inv(x.410)
+    
+     7. ~ei   = ~ei.207
+        ~si   = ~ei.207
+        Er    = x.409^(x.410*inv(~ei.207))
+        z     = x.409^x.410
+        z.1   = x.409^x.410
+    
+     8. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.409^inv((~si.208*x.410))
+        z     = x.409^(~ei.207*inv((~si.208*x.410)))
+        z.1   = x.409^inv(x.410)
+    
+     9. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.409^(x.410*inv(~si.208))
+        z     = x.409^(~ei.207*x.410*inv(~si.208))
+        z.1   = x.409^x.410
+    
+    10. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.410^inv((~ei.207*~si.208))
+        z     = x.410^inv(~si.208)
+        z.1   = x.410^inv(~ei.207)
+    
+    11. ~ei   = ~ei.208
+        ~si   = ~ei.208
+        Er    = x.410^(x.411*inv((~ei.208*x.412)))
+        z     = x.410^(x.411*inv(x.412))
+        z.1   = x.410^(x.411*inv(x.412))
+    
+    12. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.410^(x.411*inv((~si.209*x.412)))
+        z     = x.410^(~ei.208*x.411*inv((~si.209*x.412)))
+        z.1   = x.410^(x.411*inv(x.412))
+    
+    13. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^inv((~ei.208*~si.209*x.412))
+        z     = x.411^inv((~si.209*x.412))
+        z.1   = x.411^inv((~ei.208*x.412))
+    
+    14. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^inv((~ei.208*x.412))
+        z     = x.411^inv(x.412)
+        z.1   = x.411^(~si.209*inv((~ei.208*x.412)))
+    
+    15. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^(x.412*inv(~ei.208))
+        z     = x.411^x.412
+        z.1   = x.411^(~si.209*x.412*inv(~ei.208))
+    
+    16. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^(x.412*inv((~ei.208*~si.209)))
+        z     = x.411^(x.412*inv(~si.209))
+        z.1   = x.411^(x.412*inv(~ei.208))
+    
+    17. ~ei   = ~ei.209
+        ~si   = ~si.210
+        Er    = x.412^(x.413*inv((~ei.209*~si.210*x.414)))
+        z     = x.412^(x.413*inv((~si.210*x.414)))
+        z.1   = x.412^(x.413*inv((~ei.209*x.414)))
+    
+    18. ~ei   = ~ei.209
+        ~si   = ~si.210
+        Er    = x.412^(x.413*inv((~ei.209*x.414)))
+        z     = x.412^(x.413*inv(x.414))
+        z.1   = x.412^(~si.210*x.413*inv((~ei.209*x.414)))
+    
+    19. Er    = DH_neutral
+        z     = DH_neutral
+        z.1   = DH_neutral
+  */
+
+rule (modulo E) I_Transport:
+   [ !Session_I( $I, $R, tkI, tkR ), Fr( ~m ) ]
+  --[ I_Sent( $I, $R, tkI ) ]->
+   [ Out( aead(tkI, ~m, 'transport') ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) R_Transport:
+   [ !Session_R( $I, $R, tkI, tkR ), In( aead(tkI, m, 'transport') ) ]
+  --[ R_Complete( $I, $R, tkI, tkR ) ]->
+   [ ]
+
+  /* has exactly the trivial AC variant */
+
+restriction Timestamp_Unique:
+  "∀ R pkI ts #i #j.
+    ((R_AcceptTs( R, pkI, ts ) @ #i) ∧ (R_AcceptTs( R, pkI, ts ) @ #j)) ⇒
+    (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ R pkI ts #i #j.
+    ((R_AcceptTs( R, pkI, ts ) @ #i) ∧ (R_AcceptTs( R, pkI, ts ) @ #j)) ⇒
+    (#i = #j)"
+  */
+
+restriction Timestamp_Monotonic:
+  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
+       (#t1 < #t2)) ∧
+      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
+     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
+    (#j < #i)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
+       (#t1 < #t2)) ∧
+      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
+     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
+    (#j < #i)"
+  */
+
+lemma executable:
+  exists-trace
+  "∃ I R pkI pkR tkI tkR #i #j.
+    ((((I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+       (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #j)) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ∧
+    (¬(∃ A B #r. RevealPsk( A, B ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ I R pkI pkR tkI tkR #i #j.
+  (I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+  (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #j)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ A B #r. (RevealPsk( A, B ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma session_key_secrecy:
+  all-traces
+  "∀ I R pkI pkR tkI tkR #i.
+    ((((I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+       (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+      (¬(∃ #r. RevealLtk( R ) @ #r))) ∧
+     (¬(∃ #r. RevealPsk( I, R ) @ #r))) ⇒
+    (¬(∃ #k. K( tkI ) @ #k))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR #i.
+  (I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealPsk( I, R ) @ #r) ⇒ ⊥) ∧
+  (∃ #k. (K( tkI ) @ #k))"
+*/
+by sorry
+
+lemma forward_secrecy:
+  all-traces
+  "∀ I R pkI pkR tkI tkR #i.
+    ((((I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+       (¬(∃ #r. RevealPsk( I, R ) @ #r))) ∧
+      (∀ #r. (RevealLtk( I ) @ #r) ⇒ (#i < #r))) ∧
+     (∀ #r. (RevealLtk( R ) @ #r) ⇒ (#i < #r))) ⇒
+    (¬(∃ #k. K( tkI ) @ #k))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR #i.
+  (I_Done( I, R, pkI, pkR, tkI, tkR ) @ #i)
+ ∧
+  (∀ #r. (RevealPsk( I, R ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ #i < #r) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ #i < #r) ∧
+  (∃ #k. (K( tkI ) @ #k))"
+*/
+by sorry
+
+lemma agreement_responder:
+  all-traces
+  "∀ I R pkI pkR tkI tkR #i.
+    (((R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ⇒
+    (∃ #j. (I_Begin( I, R, pkI, pkR ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR #i.
+  (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ #j. (I_Begin( I, R, pkI, pkR ) @ #j) ⇒ ¬(#j < #i))"
+*/
+by sorry
+
+lemma kci_responder_commit:
+  all-traces
+  "∀ I R pkI pkR tkI tkR #i.
+    ((R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+     (¬(∃ #r. RevealLtk( I ) @ #r))) ⇒
+    (∃ #j. (I_Begin( I, R, pkI, pkR ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR #i.
+  (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #j. (I_Begin( I, R, pkI, pkR ) @ #j) ⇒ ¬(#j < #i))"
+*/
+by sorry
+
+lemma kci_responder_complete:
+  all-traces
+  "∀ I R tkI tkR #i.
+    ((R_Complete( I, R, tkI, tkR ) @ #i) ∧ (¬(∃ #r. RevealLtk( I ) @ #r))) ⇒
+    (∃ pkI pkR #j. (I_Begin( I, R, pkI, pkR ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R tkI tkR #i.
+  (R_Complete( I, R, tkI, tkR ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ pkI pkR #j. (I_Begin( I, R, pkI, pkR ) @ #j) ⇒ ¬(#j < #i))"
+*/
+by sorry
+
+lemma two_honest_sessions_executable:
+  exists-trace
+  "∃ I R pkI pkR tkI1 tkR1 tkI2 tkR2 #i1 #j1 #i2 #j2.
+    (((((((I_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #i1) ∧
+          (R_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #j1)) ∧
+         (I_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #i2)) ∧
+        (R_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #j2)) ∧
+       (#j1 < #j2)) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ∧
+    (¬(∃ A B #r. RevealPsk( A, B ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ I R pkI pkR tkI1 tkR1 tkI2 tkR2 #i1 #j1 #i2 #j2.
+  (I_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #i1) ∧
+  (R_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #j1) ∧
+  (I_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #i2) ∧
+  (R_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #j2)
+ ∧
+  (#j1 < #j2) ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ A B #r. (RevealPsk( A, B ) @ #r) ⇒ ⊥)"
+*/
+simplify
+solve( St_I_1( $I, $R, ~si, 'g'^~sr, ~ei,
+               kdf2a(kdf2a(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^(~si*~sr)),
+               hT3('g'^~sr, 'g'^~ei, msgS, msgT)
+       ) ▶₀ #i1 )
+  case I_1
+  solve( !Psk( $I, $R, psk ) ▶₁ #i1 )
+    case Register_Psk
+    solve( !Ltk( $R, ~sr ) ▶₁ #j1 )
+      case Register_Static
+      solve( !Pk( $I, 'g'^~si ) ▶₂ #j1 )
+        case Register_Static
+        solve( !Psk( $I, $R, ~psk ) ▶₃ #j1 )
+          case Register_Psk
+          solve( St_I_1( $I, $R, ~si, 'g'^~sr, ~ei.1,
+                         kdf2a(kdf2a(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)), 'g'^(~si*~sr)),
+                         hT3('g'^~sr, 'g'^~ei.1, msgS, msgT)
+                 ) ▶₀ #i2 )
+            case I_1
+            solve( !Psk( $I, $R, psk.1 ) ▶₁ #i2 )
+              case Register_Psk
+              solve( !Ltk( $R, ~sr ) ▶₁ #j2 )
+                case Register_Static
+                solve( !Pk( $I, 'g'^~si ) ▶₂ #j2 )
+                  case Register_Static
+                  solve( !Psk( $I, $R, ~psk.1 ) ▶₃ #j2 )
+                    case Register_Psk
+                    solve( !KU( aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei),
+                                                                      'g'^(~ei*~sr)),
+                                                                'g'^(~si*~sr)),
+                                                          'g'^~er),
+                                                     'g'^(~ei*~er)),
+                                                'g'^(~er*~si)),
+                                           ~psk),
+                                     'empty',
+                                     hT5('g'^~sr, 'g'^~ei,
+                                         aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                              hT1('g'^~sr, 'g'^~ei)),
+                                         aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                    'g'^(~si*~sr)),
+                                              ~ts,
+                                              hT2('g'^~sr, 'g'^~ei,
+                                                  aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                                       hT1('g'^~sr, 'g'^~ei)))),
+                                         'g'^~er,
+                                         kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei),
+                                                                          'g'^(~ei*~sr)),
+                                                                    'g'^(~si*~sr)),
+                                                              'g'^~er),
+                                                         'g'^(~ei*~er)),
+                                                    'g'^(~er*~si)),
+                                               ~psk)))
+                           ) @ #vk.3 )
+                      case R_1
+                      solve( !KU( aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei.1),
+                                                                        'g'^(~sr*~ei.1)),
+                                                                  'g'^(~si*~sr)),
+                                                            'g'^~er.1),
+                                                       'g'^(~ei.1*~er.1)),
+                                                  'g'^(~si*~er.1)),
+                                             ~psk.1),
+                                       'empty',
+                                       hT5('g'^~sr, 'g'^~ei.1,
+                                           aead(kdf2b(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)), 'g'^~si,
+                                                hT1('g'^~sr, 'g'^~ei.1)),
+                                           aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)),
+                                                      'g'^(~si*~sr)),
+                                                ~ts.1,
+                                                hT2('g'^~sr, 'g'^~ei.1,
+                                                    aead(kdf2b(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)),
+                                                         'g'^~si, hT1('g'^~sr, 'g'^~ei.1)))),
+                                           'g'^~er.1,
+                                           kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei.1),
+                                                                            'g'^(~sr*~ei.1)),
+                                                                      'g'^(~si*~sr)),
+                                                                'g'^~er.1),
+                                                           'g'^(~ei.1*~er.1)),
+                                                      'g'^(~si*~er.1)),
+                                                 ~psk.1)))
+                             ) @ #vk.15 )
+                        case R_1
+                        solve( (#vr.4 = #vr)  ∥ (#vr < #vr.4) )
+                          case case_2
+                          solve( !KU( mac(hT1('mac1', 'g'^~si),
+                                          <'g'^~er, 
+                                           aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei),
+                                                                                 'g'^(~ei*~sr)),
+                                                                           'g'^(~si*~sr)),
+                                                                     'g'^~er),
+                                                                'g'^(~ei*~er)),
+                                                           'g'^(~er*~si)),
+                                                      ~psk),
+                                                'empty',
+                                                hT5('g'^~sr, 'g'^~ei,
+                                                    aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                                         hT1('g'^~sr, 'g'^~ei)),
+                                                    aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                               'g'^(~si*~sr)),
+                                                         ~ts,
+                                                         hT2('g'^~sr, 'g'^~ei,
+                                                             aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                                  'g'^~si, hT1('g'^~sr, 'g'^~ei)))),
+                                                    'g'^~er,
+                                                    kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei),
+                                                                                     'g'^(~ei*~sr)),
+                                                                               'g'^(~si*~sr)),
+                                                                         'g'^~er),
+                                                                    'g'^(~ei*~er)),
+                                                               'g'^(~er*~si)),
+                                                          ~psk)))
+                                          >)
+                                 ) @ #vk.7 )
+                            case R_1
+                            solve( !KU( aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                             hT1('g'^~sr, 'g'^~ei))
+                                   ) @ #vk.11 )
+                              case I_1
+                              solve( !KU( aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                     'g'^(~si*~sr)),
+                                               ~ts,
+                                               hT2('g'^~sr, 'g'^~ei,
+                                                   aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                                        hT1('g'^~sr, 'g'^~ei))))
+                                     ) @ #vk.13 )
+                                case I_1
+                                solve( !KU( mac(hT1('mac1', 'g'^~sr),
+                                                <'g'^~ei, 
+                                                 aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)), 'g'^~si,
+                                                      hT1('g'^~sr, 'g'^~ei)), 
+                                                 aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                            'g'^(~si*~sr)),
+                                                      ~ts,
+                                                      hT2('g'^~sr, 'g'^~ei,
+                                                          aead(kdf2b(kdf1('ck0', 'g'^~ei), 'g'^(~ei*~sr)),
+                                                               'g'^~si, hT1('g'^~sr, 'g'^~ei))))
+                                                >)
+                                       ) @ #vk.14 )
+                                  case I_1
+                                  solve( !KU( mac(hT1('mac1', 'g'^~si),
+                                                  <'g'^~er.1, 
+                                                   aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0',
+                                                                                              'g'^~ei.1),
+                                                                                         'g'^(~sr*~ei.1)),
+                                                                                   'g'^(~si*~sr)),
+                                                                             'g'^~er.1),
+                                                                        'g'^(~ei.1*~er.1)),
+                                                                   'g'^(~si*~er.1)),
+                                                              ~psk.1),
+                                                        'empty',
+                                                        hT5('g'^~sr, 'g'^~ei.1,
+                                                            aead(kdf2b(kdf1('ck0', 'g'^~ei.1),
+                                                                       'g'^(~sr*~ei.1)),
+                                                                 'g'^~si, hT1('g'^~sr, 'g'^~ei.1)),
+                                                            aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei.1),
+                                                                             'g'^(~sr*~ei.1)),
+                                                                       'g'^(~si*~sr)),
+                                                                 ~ts.1,
+                                                                 hT2('g'^~sr, 'g'^~ei.1,
+                                                                     aead(kdf2b(kdf1('ck0', 'g'^~ei.1),
+                                                                                'g'^(~sr*~ei.1)),
+                                                                          'g'^~si, hT1('g'^~sr, 'g'^~ei.1)))),
+                                                            'g'^~er.1,
+                                                            kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0',
+                                                                                                  'g'^~ei.1),
+                                                                                             'g'^(~sr*~ei.1)),
+                                                                                       'g'^(~si*~sr)),
+                                                                                 'g'^~er.1),
+                                                                            'g'^(~ei.1*~er.1)),
+                                                                       'g'^(~si*~er.1)),
+                                                                  ~psk.1)))
+                                                  >)
+                                         ) @ #vk.16 )
+                                    case R_1
+                                    solve( !KU( aead(kdf2b(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)), 'g'^~si,
+                                                     hT1('g'^~sr, 'g'^~ei.1))
+                                           ) @ #vk.20 )
+                                      case I_1
+                                      solve( !KU( aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)),
+                                                             'g'^(~si*~sr)),
+                                                       ~ts.1,
+                                                       hT2('g'^~sr, 'g'^~ei.1,
+                                                           aead(kdf2b(kdf1('ck0', 'g'^~ei.1),
+                                                                      'g'^(~sr*~ei.1)),
+                                                                'g'^~si, hT1('g'^~sr, 'g'^~ei.1))))
+                                             ) @ #vk.22 )
+                                        case I_1
+                                        solve( !KU( mac(hT1('mac1', 'g'^~sr),
+                                                        <'g'^~ei.1, 
+                                                         aead(kdf2b(kdf1('ck0', 'g'^~ei.1), 'g'^(~sr*~ei.1)),
+                                                              'g'^~si, hT1('g'^~sr, 'g'^~ei.1)), 
+                                                         aead(kdf2b(kdf2a(kdf1('ck0', 'g'^~ei.1),
+                                                                          'g'^(~sr*~ei.1)),
+                                                                    'g'^(~si*~sr)),
+                                                              ~ts.1,
+                                                              hT2('g'^~sr, 'g'^~ei.1,
+                                                                  aead(kdf2b(kdf1('ck0', 'g'^~ei.1),
+                                                                             'g'^(~sr*~ei.1)),
+                                                                       'g'^~si, hT1('g'^~sr, 'g'^~ei.1))))
+                                                        >)
+                                               ) @ #vk.23 )
+                                          case I_1
+                                          solve( !KU( 'g'^~er ) @ #vk.20 )
+                                            case R_1
+                                            solve( !KU( 'g'^~ei ) @ #vk.21 )
+                                              case I_1
+                                              solve( !KU( 'g'^~er.1 ) @ #vk.22 )
+                                                case R_1
+                                                solve( !KU( 'g'^~ei.1 ) @ #vk.23 )
+                                                  case I_1
+                                                  SOLVED // trace found
+                                                qed
+                                              qed
+                                            qed
+                                          qed
+                                        qed
+                                      qed
+                                    qed
+                                  qed
+                                qed
+                              qed
+                            qed
+                          qed
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma inj_agreement_responder_commit:
+  all-traces
+  "∀ I R pkI pkR tkI tkR ts #i.
+    ((((R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+       (R_AcceptTs( R, pkI, ts ) @ #i)) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ⇒
+    (∃ #j.
+      ((I_SentTs( pkI, pkR, ts ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ #i2. (R_AcceptTs( R, pkI, ts ) @ #i2) ∧ (¬(#i2 = #i)))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR ts #i.
+  (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+  (R_AcceptTs( R, pkI, ts ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ #j.
+    (I_SentTs( pkI, pkR, ts ) @ #j)
+   ⇒
+    ((¬(#j < #i)) ∨
+     (∃ #i2. (R_AcceptTs( R, pkI, ts ) @ #i2) ∧ ¬(#i2 = #i))))"
+*/
+by sorry
+
+lemma ts_monotonic_responder:
+  all-traces
+  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
+       (#t1 < #t2)) ∧
+      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
+     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
+    (#j < #i)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+  (I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+  (I_SentTs( pkI, pkR, ts2 ) @ #t2) ∧
+  (R_AcceptTs( R, pkI, ts2 ) @ #i) ∧
+  (R_AcceptTs( R, pkI, ts1 ) @ #j)
+ ∧
+  (#t1 < #t2) ∧ (¬(#j < #i))"
+*/
+by sorry
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 2.7.1
+Git revision: UNKNOWN, branch: UNKNOWN
+Compiled at: 2026-03-08 10:05:47.616272992 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: 40_wireguard_state.spthy
+
+  processing time: 13.96s
+  
+  executable (exists-trace): analysis incomplete (1 steps)
+  session_key_secrecy (all-traces): analysis incomplete (1 steps)
+  forward_secrecy (all-traces): analysis incomplete (1 steps)
+  agreement_responder (all-traces): analysis incomplete (1 steps)
+  kci_responder_commit (all-traces): analysis incomplete (1 steps)
+  kci_responder_complete (all-traces): analysis incomplete (1 steps)
+  two_honest_sessions_executable (exists-trace): verified (27 steps)
+  inj_agreement_responder_commit (all-traces): analysis incomplete (1 steps)
+  ts_monotonic_responder (all-traces): analysis incomplete (1 steps)
+
+==============================================================================
+[runner] elapsed: 14 s

@@ -1,3 +1,7 @@
+[runner] proverif -lib lib/primitives -lib lib/kem pq/30_kem_psk_ideal.pv
+[runner] wall-clock budget: 300 s
+[runner] address-space cap: 2800000 kB (RLIMIT_AS, enforced)
+[runner] ---- verifier output follows ----
 Linear part:
 dh(pk(x),y) = dh(pk(y),x)
 Completing equations...
@@ -124,3 +128,4 @@ Query event(PskResponder(p,k)) ==> event(PskInitiator(p,k)) || attacker(k) canno
 
 --------------------------------------------------------------
 
+[runner] elapsed: 0 s

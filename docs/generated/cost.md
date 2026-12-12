@@ -2,24 +2,28 @@
 
 | ID | Property | Tool | Outcome | Wall-clock (s) |
 |---|---|---|---|---:|
-| P1 | Session-key secrecy | ProVerif | proved | n/r |
-| P3 | Forward secrecy | ProVerif | proved | n/r |
-| P4 | Post-quantum forward secrecy (psk) | ProVerif | proved | n/r |
-| P4c | same, psk absent (control) | ProVerif | attack found | n/r |
-| P5a | Agreement, responder to initiator | ProVerif | non-terminating | n/r |
-| P5b | Agreement, initiator to responder | ProVerif | proved | n/r |
-| P5c | Injective agreement / replay (P9) | ProVerif | proved | n/r |
-| P6a | KCI, commitment level | ProVerif | non-terminating | n/r |
-| P6b | KCI, completion level | ProVerif | non-terminating | n/r |
-| P12a | KEM-derived psk secrecy, K-PK binding | ProVerif | proved | n/r |
-| P12b | same, binding absent (control) | ProVerif | attack found | n/r |
-| P12c | KEM-derived psk, responder-view soundness | ProVerif | inconclusive | n/r |
-| S0 | Model admits an honest run | Tamarin | proved | n/r |
-| S1 | Session-key secrecy | Tamarin | proved | n/r |
-| S3 | Forward secrecy | Tamarin | proved | n/r |
-| S5 | Agreement, no compromise | Tamarin | proved | n/r |
-| S6a | KCI, commitment level | Tamarin | attack found | n/r |
-| S6b | KCI, completion level | Tamarin | proved | n/r |
+| P1 | Session-key secrecy | ProVerif | proved | 2 |
+| P3 | Forward secrecy | ProVerif | proved | 3 |
+| P4 | Post-quantum forward secrecy (psk) | ProVerif | proved | 3 |
+| P4c | same, psk absent (control) | ProVerif | attack found | 3 |
+| P5a | Agreement, responder to initiator | ProVerif | proved | <1 |
+| P5b | Agreement, initiator to responder | ProVerif | proved | 3 |
+| P5c | Injective agreement / replay (P9) | ProVerif | proved | 6 |
+| P5d | Injective agreement at commitment (msg 1) | ProVerif | proved | 4 |
+| P6a | KCI, commitment level | ProVerif | attack found | 109 |
+| P6b | KCI, completion level | ProVerif | proved | 105 |
+| P12a | KEM-derived psk secrecy, K-PK binding | ProVerif | proved | <1 |
+| P12b | same, binding absent (control) | ProVerif | attack found | <1 |
+| P12c | KEM-derived psk, responder-view soundness | ProVerif | inconclusive | <1 |
+| S0 | Model admits an honest run | Tamarin | proved | 7 |
+| S0b | Model admits two consecutive honest runs | Tamarin | proved | 14 |
+| S1 | Session-key secrecy | Tamarin | proved | 6 |
+| S3 | Forward secrecy | Tamarin | proved | 5 |
+| S5 | Agreement, no compromise | Tamarin | proved | 6 |
+| S5b | Injective agreement at commitment (msg 1) | Tamarin | proved | 6 |
+| S5c | Timestamp monotonicity (out-of-order replay) | Tamarin | proved | 4 |
+| S6a | KCI, commitment level | Tamarin | attack found | 7 |
+| S6b | KCI, completion level | Tamarin | proved | 6 |
 
 A non-terminating row shows the budget it exhausted, not a time to
 a verdict. `n/r` means the run behind that row predates per-query

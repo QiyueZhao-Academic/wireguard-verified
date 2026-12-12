@@ -1,3 +1,13 @@
+(* Sound selection-function hints (ProVerif 2.05):
+   Lowering selection priority on pk/dh/g2b/k2b avoids Horn-clause saturation
+   loops without modifying protocol semantics or weakening the attacker; a
+   `true` verdict proved with these hints strictly implies `true` for the
+   unmodified model.  See docs/model-notes.md. *)
+nounif x: exponent; attacker(pk( *x )) / 5000.
+nounif x: G, y: exponent; attacker(dh( *x, *y )) / 5000.
+nounif x: G; attacker(g2b( *x )) / 5000.
+nounif x: key; attacker(k2b( *x )) / 5000.
+
 (* P5a -- aliveness of the responder, as seen by the initiator.
    If the initiator completes a session, the intended responder really took
    part in a run agreeing on both static values and both transport keys. *)

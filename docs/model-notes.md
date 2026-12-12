@@ -94,6 +94,65 @@ It is reported as inconclusive (P12c) rather than weakened further until
 something passed. The separating result for that experiment is secrecy, which
 is decisive: proved with K-PK binding, refuted without it.
 
+## Per-peer TAI64N timestamp modelling assumptions
+
+WireGuard whitepaper §5.1 (*Silence is a Virtue*) requires the responder to
+track the greatest decrypted 12-byte TAI64N timestamp received from each peer
+and reject any initiation whose timestamp is less than or equal to that
+watermark. Without this check, an unprivileged network attacker can replay one
+honest Message 1 repeatedly to force the responder to commit fresh ephemeral
+keys (`ResponderBegin` / `R_Done`) and disrupt the legitimate session.
+
+Because the two provers handle mutable state and event ordering differently,
+the timestamp check is encoded with slightly different assumptions in each
+model:
+
+- **Tamarin (`models/tamarin/40_wireguard_state.spthy`)**: `rule I_1` draws a
+  fresh timestamp `~ts` and logs `I_SentTs(pkI, pkR, ~ts)`; `rule R_1` logs
+  `R_AcceptTs($R, pkI, ts)`. Two trace restrictions enforce the per-peer
+  check without introducing a mutable state fact (preserving the single-rule
+  stateless responder structure):
+  1. `Timestamp_Unique` forbids two distinct `R_1` executions for the same
+     `($R, pkI)` from accepting the same `ts` (exact-replay rejection,
+     covering both honest and attacker-forged timestamps).
+  2. `Timestamp_Monotonic` encodes strict monotonicity via trace-time order:
+     if `I_SentTs(pkI, pkR, ts1) @ t1` precedes `I_SentTs(pkI, pkR, ts2) @ t2`
+     (`#t1 < #t2`), then accepting `ts2` forbids accepting the older `ts1`
+     afterwards.
+  This abstracts away clock skew, TAI64N wraparound, and numerical ordering
+  between attacker-forged timestamps (under KCI where `sr` is already
+  compromised, the attacker can pick an arbitrarily larger fresh timestamp
+  anyway, so `kci_responder_commit` remains `falsified` as intended by §5.1).
+
+- **ProVerif (`models/proverif/lib/wireguard_core.pvl`)**: ProVerif's
+  Horn-clause engine has no mutable per-peer register and no native total
+  order over fresh names (`new tai64n: bitstring`). Instead, after decrypting
+  `tai64n`, `Responder` draws a fresh session tag `rid` and emits
+  `ResponderAcceptTs(Sr, Si, tai64n, rid)`, constrained by a per-peer
+  uniqueness restriction (`event(ResponderAcceptTs(sr, si, ts, r1)) &&
+  event(ResponderAcceptTs(sr, si, ts, r2)) ==> r1 = r2`). This faithfully
+  models per-peer exact-replay rejection across unbounded sessions without
+  altering any query signature and suffices to prove first-message injective
+  agreement at `ResponderBegin` (`24d_inj_begin.pv`), while leaving strict
+  temporal monotonicity of out-of-order honest initiations to Tamarin
+  (`Timestamp_Monotonic` / `ts_monotonic_responder`).
+- **Skolemisation note in `Responder` and resolving `P5a`/`P6a`/`P6b`**:
+  1. `new er` and `new rid` are placed before `in(net, ...)` in `Responder`
+     (mirroring `new ei` in `Initiator`). Under `!Responder`, each session
+     still receives a fresh replication-indexed `er` and `rid`, while avoiding
+     Skolemising the verified `mac1`/AEAD input terms inside every occurrence
+     of `er`. This keeps all baseline handshake queries within 2–6 s under the
+     2.8 GB address-space cap — and eliminates the Skolem-term blowup that
+     previously caused `P6a` (`25a_kci_commit.pv`) and `P6b`
+     (`25b_kci_complete.pv`) to diverge, allowing ProVerif to decide both
+     natively (~105–109 s) in agreement with Tamarin `S6a`/`S6b`.
+  2. `P5a` (`24a_aliveness.pv`) is resolved in < 1 s by prepending four sound
+     `nounif` selection-function hints (`pk`, `dh`, `g2b`, `k2b` at weight
+     `/ 5000`, compiled by ProVerif 2.05 to `select ... / -5000`). Because
+     `nounif` only adjusts Horn-clause selection order (never weakening the
+     attacker or altering protocol semantics), any `true` verdict proved with
+     these hints strictly implies `true` for the unmodified model.
+
 ## A parsing trap worth knowing about
 
 A ProVerif comment containing the text `witness*)` is closed by the `*)`

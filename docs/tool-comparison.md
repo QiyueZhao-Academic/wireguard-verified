@@ -18,6 +18,16 @@ on the ProVerif side. Tamarin uses action facts, letting a lemma quantify over
 the relative order of individual compromise and session events, which is what
 the KCI lemmas need.
 
+**Per-peer TAI64N timestamp anti-replay.** Both models enforce per-peer
+exact-replay rejection of the decrypted `tai64n` timestamp (via an event
+uniqueness restriction on `ResponderAcceptTs` in ProVerif and
+`Timestamp_Unique` in Tamarin), which establishes first-message injective
+agreement at the responder commitment point (`P5d` and `S5b`). Tamarin
+additionally enforces strict temporal monotonicity between honest initiations
+(`Timestamp_Monotonic` / `S5c`) using trace-time ordering — something
+ProVerif's fresh-name abstraction does not natively order. See `model-notes.md`
+for the full modelling assumptions.
+
 ## Resource profile
 
 Measured on a single core under a 300 s wall-clock budget per query, and a
@@ -30,10 +40,12 @@ not honour RLIMIT_AS). Budgets are applied by `scripts/runner.py`.
 | Forward secrecy | proved | verified (7 steps) |
 | Post-quantum forward secrecy | proved | not attempted (phases) |
 | Agreement, initiator → responder | proved | verified (18 steps) |
-| Injective agreement / replay | proved | not attempted |
-| Agreement, responder → initiator | **non-terminating** | not attempted |
-| KCI, commitment level | **non-terminating** | falsified (18 steps) |
-| KCI, completion level | **non-terminating** | verified (17 steps) |
+| Injective agreement / replay (completion) | proved | not attempted |
+| Injective agreement / replay (commitment, msg 1) | proved | verified (30 steps) |
+| Timestamp monotonicity (out-of-order replay) | not modelled (see `model-notes.md`) | verified (2 steps) |
+| Agreement, responder → initiator (`P5a`) | proved (via `nounif` hints; previously non-terminating) | not attempted |
+| KCI, commitment level (`P6a` / `S6a`) | attack found (natively after hoisting `new er`) | falsified (20 steps) |
+| KCI, completion level (`P6b` / `S6b`) | proved (natively after hoisting `new er`) | verified (17 steps) |
 
 Wall-clock cost is deliberately absent from this table. It is machine-specific
 and it changes on every run, so writing it down here is how a document starts

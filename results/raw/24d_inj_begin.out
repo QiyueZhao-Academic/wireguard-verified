@@ -1,0 +1,255 @@
+[runner] proverif -lib lib/primitives -lib lib/wireguard_core 24d_inj_begin.pv
+[runner] wall-clock budget: 300 s
+[runner] address-space cap: 2800000 kB (RLIMIT_AS, enforced)
+[runner] ---- verifier output follows ----
+Linear part:
+dh(pk(x),y) = dh(pk(y),x)
+Completing equations...
+Completed equations:
+dh(pk(x),y) = dh(pk(y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new siA: exponent;
+{2}let SA: G = pk(siA) in
+{3}new srB: exponent;
+{4}let SB: G = pk(srB) in
+{5}new psk: key;
+{6}event HonestPeer(SA);
+{7}out(net, (SA,SB));
+(
+    {8}!
+    {9}let si: exponent = siA in
+    {10}let psk_1: key = psk in
+    {11}event InitiatorBegin(SA,SB);
+    {12}new ei: exponent;
+    {13}let Ei: G = pk(ei) in
+    {14}let ck1: key = kdf1(CK0,g2b(Ei)) in
+    {15}let hi1: bitstring = hT1(SB,Ei) in
+    {16}let es: key = dh(SB,ei) in
+    {17}let ck2: key = kdf2a(ck1,k2b(es)) in
+    {18}let k1: key = kdf2b(ck1,k2b(es)) in
+    {19}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
+    {20}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
+    {21}let ss: key = dh(SB,si) in
+    {22}let ck3: key = kdf2a(ck2,k2b(ss)) in
+    {23}let k2: key = kdf2b(ck2,k2b(ss)) in
+    {24}new tai64n: bitstring;
+    {25}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
+    {26}let hi3: bitstring = hT3(SB,Ei,msgStatic,msgTs) in
+    {27}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
+    {28}out(net, (Ei,msgStatic,msgTs,mac1));
+    {29}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
+    {30}let =mac1r = mac(hash(concat(LABEL_MAC1,g2b(SA))),concat(g2b(Er),msgEmpty)) in
+    {31}let ck4: key = kdf1(ck3,g2b(Er)) in
+    {32}let hi4: bitstring = hT4(SB,Ei,msgStatic,msgTs,Er) in
+    {33}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
+    {34}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
+    {35}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
+    {36}let tau: key = kdf3b(ck6,k2b(psk_1)) in
+    {37}let k3: key = kdf3c(ck6,k2b(psk_1)) in
+    {38}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
+    {39}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
+    {40}let tkI: key = kdf2a(ck7,KEMPTY) in
+    {41}let tkR: key = kdf2b(ck7,KEMPTY) in
+    {42}event InitiatorDone(SA,SB,tkI,tkR);
+    {43}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
+) | (
+    {44}!
+    {45}let sr: exponent = srB in
+    {46}let psk_2: key = psk in
+    {47}new er: exponent;
+    {48}new rid: bitstring;
+    {49}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
+    {50}let =mac1_1 = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei_1),concat(msgStatic_1,msgTs_1))) in
+    {51}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
+    {52}let hr1: bitstring = hT1(SB,Ei_1) in
+    {53}let es_1: key = dh(Ei_1,sr) in
+    {54}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
+    {55}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
+    {56}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
+    {57}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
+    {58}let ss_1: key = dh(Si,sr) in
+    {59}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
+    {60}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
+    {61}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
+    {62}event ResponderAcceptTs(SB,Si,tai64n_1,rid);
+    {63}let hr3: bitstring = hT3(SB,Ei_1,msgStatic_1,msgTs_1) in
+    {64}let Er_1: G = pk(er) in
+    {65}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
+    {66}let hr4: bitstring = hT4(SB,Ei_1,msgStatic_1,msgTs_1,Er_1) in
+    {67}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
+    {68}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
+    {69}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
+    {70}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
+    {71}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
+    {72}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
+    {73}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
+    {74}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
+    {75}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
+    {76}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
+    {77}event ResponderBegin(Si,SB,tkI_1,tkR_1);
+    {78}out(net, (Er_1,msgEmpty_1,mac1r_1));
+    {79}in(net, ct: bitstring);
+    {80}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
+    {81}event ResponderDone(Si,SB,tkI_1,tkR_1);
+    {82}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new siA: exponent;
+{3}new srB: exponent;
+{5}new psk: key;
+{2}let SA: G = pk(siA) in
+{6}event HonestPeer(SA);
+{4}let SB: G = pk(srB) in
+{7}out(net, (SA,SB));
+(
+    {8}!
+    {11}event InitiatorBegin(SA,SB);
+    {12}new ei: exponent;
+    {24}new tai64n: bitstring;
+    {9}let si: exponent = siA in
+    {21}let ss: key = dh(SB,si) in
+    {16}let es: key = dh(SB,ei) in
+    {13}let Ei: G = pk(ei) in
+    {14}let ck1: key = kdf1(CK0,g2b(Ei)) in
+    {17}let ck2: key = kdf2a(ck1,k2b(es)) in
+    {23}let k2: key = kdf2b(ck2,k2b(ss)) in
+    {18}let k1: key = kdf2b(ck1,k2b(es)) in
+    {15}let hi1: bitstring = hT1(SB,Ei) in
+    {19}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
+    {20}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
+    {25}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
+    {27}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
+    {28}out(net, (Ei,msgStatic,msgTs,mac1));
+    {29}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
+    {30}let =mac1r = mac(hash(concat(LABEL_MAC1,g2b(SA))),concat(g2b(Er),msgEmpty)) in
+    {22}let ck3: key = kdf2a(ck2,k2b(ss)) in
+    {31}let ck4: key = kdf1(ck3,g2b(Er)) in
+    {33}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
+    {34}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
+    {10}let psk_1: key = psk in
+    {36}let tau: key = kdf3b(ck6,k2b(psk_1)) in
+    {38}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
+    {37}let k3: key = kdf3c(ck6,k2b(psk_1)) in
+    {39}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
+    {35}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
+    {41}let tkR: key = kdf2b(ck7,KEMPTY) in
+    {40}let tkI: key = kdf2a(ck7,KEMPTY) in
+    {42}event InitiatorDone(SA,SB,tkI,tkR);
+    {43}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
+) | (
+    {44}!
+    {47}new er: exponent;
+    {48}new rid: bitstring;
+    {49}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
+    {50}let =mac1_1 = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei_1),concat(msgStatic_1,msgTs_1))) in
+    {45}let sr: exponent = srB in
+    {53}let es_1: key = dh(Ei_1,sr) in
+    {51}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
+    {55}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
+    {52}let hr1: bitstring = hT1(SB,Ei_1) in
+    {56}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
+    {58}let ss_1: key = dh(Si,sr) in
+    {54}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
+    {60}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
+    {57}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
+    {61}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
+    {62}event ResponderAcceptTs(SB,Si,tai64n_1,rid);
+    {64}let Er_1: G = pk(er) in
+    {59}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
+    {65}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
+    {67}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
+    {68}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
+    {46}let psk_2: key = psk in
+    {69}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
+    {76}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
+    {75}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
+    {77}event ResponderBegin(Si,SB,tkI_1,tkR_1);
+    {70}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
+    {72}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
+    {71}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
+    {73}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
+    {74}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
+    {78}out(net, (Er_1,msgEmpty_1,mac1r_1));
+    {79}in(net, ct: bitstring);
+    {80}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
+    {81}event ResponderDone(Si,SB,tkI_1,tkR_1);
+    {82}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
+)
+
+-- Restriction event(ResponderAcceptTs(sr_1,si_1,ts,r1)) && event(ResponderAcceptTs(sr_1,si_1,ts,r2)) ==> r1 = r2 in process 1.
+-- Query inj-event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> inj-event(InitiatorBegin(si_1,sr_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 195 rules (50 with conclusion selected). Queue: 111 rules.
+400 rules inserted. Base: 337 rules (50 with conclusion selected). Queue: 153 rules.
+600 rules inserted. Base: 506 rules (50 with conclusion selected). Queue: 205 rules.
+800 rules inserted. Base: 599 rules (50 with conclusion selected). Queue: 205 rules.
+1000 rules inserted. Base: 745 rules (57 with conclusion selected). Queue: 203 rules.
+1200 rules inserted. Base: 837 rules (100 with conclusion selected). Queue: 184 rules.
+1400 rules inserted. Base: 882 rules (100 with conclusion selected). Queue: 182 rules.
+1600 rules inserted. Base: 991 rules (105 with conclusion selected). Queue: 260 rules.
+1800 rules inserted. Base: 1101 rules (116 with conclusion selected). Queue: 311 rules.
+2000 rules inserted. Base: 1162 rules (116 with conclusion selected). Queue: 402 rules.
+2200 rules inserted. Base: 1270 rules (116 with conclusion selected). Queue: 643 rules.
+2400 rules inserted. Base: 1319 rules (116 with conclusion selected). Queue: 678 rules.
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect x:exponent; attacker(pk(x)).
+2600 rules inserted. Base: 1366 rules (116 with conclusion selected). Queue: 666 rules.
+2800 rules inserted. Base: 1386 rules (116 with conclusion selected). Queue: 650 rules.
+3000 rules inserted. Base: 1421 rules (116 with conclusion selected). Queue: 615 rules.
+3200 rules inserted. Base: 1472 rules (117 with conclusion selected). Queue: 574 rules.
+3400 rules inserted. Base: 1494 rules (117 with conclusion selected). Queue: 553 rules.
+3600 rules inserted. Base: 1554 rules (117 with conclusion selected). Queue: 508 rules.
+3800 rules inserted. Base: 1654 rules (119 with conclusion selected). Queue: 551 rules.
+4000 rules inserted. Base: 1757 rules (122 with conclusion selected). Queue: 439 rules.
+4200 rules inserted. Base: 1844 rules (130 with conclusion selected). Queue: 365 rules.
+4400 rules inserted. Base: 1946 rules (138 with conclusion selected). Queue: 357 rules.
+4600 rules inserted. Base: 2098 rules (182 with conclusion selected). Queue: 412 rules.
+4800 rules inserted. Base: 2134 rules (182 with conclusion selected). Queue: 407 rules.
+5000 rules inserted. Base: 2228 rules (182 with conclusion selected). Queue: 408 rules.
+5200 rules inserted. Base: 2281 rules (182 with conclusion selected). Queue: 408 rules.
+5400 rules inserted. Base: 2321 rules (182 with conclusion selected). Queue: 440 rules.
+5600 rules inserted. Base: 2430 rules (182 with conclusion selected). Queue: 403 rules.
+5800 rules inserted. Base: 2489 rules (182 with conclusion selected). Queue: 437 rules.
+6000 rules inserted. Base: 2586 rules (182 with conclusion selected). Queue: 481 rules.
+6200 rules inserted. Base: 2647 rules (182 with conclusion selected). Queue: 567 rules.
+6400 rules inserted. Base: 2703 rules (182 with conclusion selected). Queue: 579 rules.
+6600 rules inserted. Base: 2781 rules (182 with conclusion selected). Queue: 602 rules.
+6800 rules inserted. Base: 2867 rules (182 with conclusion selected). Queue: 532 rules.
+7000 rules inserted. Base: 2910 rules (182 with conclusion selected). Queue: 501 rules.
+7200 rules inserted. Base: 2930 rules (182 with conclusion selected). Queue: 493 rules.
+7400 rules inserted. Base: 2996 rules (182 with conclusion selected). Queue: 442 rules.
+7600 rules inserted. Base: 3007 rules (182 with conclusion selected). Queue: 432 rules.
+7800 rules inserted. Base: 3028 rules (182 with conclusion selected). Queue: 415 rules.
+8000 rules inserted. Base: 3055 rules (182 with conclusion selected). Queue: 398 rules.
+8200 rules inserted. Base: 3099 rules (182 with conclusion selected). Queue: 366 rules.
+8400 rules inserted. Base: 3199 rules (182 with conclusion selected). Queue: 265 rules.
+8600 rules inserted. Base: 3317 rules (182 with conclusion selected). Queue: 160 rules.
+8800 rules inserted. Base: 3475 rules (182 with conclusion selected). Queue: 56 rules.
+9000 rules inserted. Base: 3507 rules (182 with conclusion selected). Queue: 7 rules.
+Starting query inj-event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> inj-event(InitiatorBegin(si_1,sr_1))
+goal reachable: b-event(ResponderAcceptTs(pk(srB[]),pk(siA[]),tai64n_2,rid_1)) && b-inj-event(InitiatorBegin(pk(siA[]),pk(srB[])),@occ11_1) -> inj-event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(pk(ei_1),er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(pk(ei_1),er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY)),@occ77_1) && event(HonestPeer(pk(siA[])))
+The 1st, 2nd hypotheses occur strictly before the 1st conclusion.
+Abbreviations:
+ei_1 = ei[!1 = @sid]
+er_1 = er[!1 = @sid_1]
+tai64n_2 = tai64n[!1 = @sid]
+@occ77_1 = @occ77[mac1_1 = mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(pk(ei_1)),concat(aead(kdf2b(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),pk(ei_1))),aead(kdf2b(kdf2a(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),pk(ei_1),aead(kdf2b(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),pk(ei_1)))))))),msgTs_1 = aead(kdf2b(kdf2a(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),pk(ei_1),aead(kdf2b(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),pk(ei_1))))),msgStatic_1 = aead(kdf2b(kdf1(CK0,g2b(pk(ei_1))),k2b(dh(pk(ei_1),srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),pk(ei_1))),Ei_1 = pk(ei_1),!1 = @sid_1]
+rid_1 = rid[!1 = @sid_1]
+@occ11_1 = @occ11[!1 = @sid]
+RESULT inj-event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> inj-event(InitiatorBegin(si_1,sr_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query(ies):
+ - Query inj-event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> inj-event(InitiatorBegin(si_1,sr_1)) is true.
+Associated restriction(s):
+ - Restriction event(ResponderAcceptTs(sr_1,si_1,ts,r1)) && event(ResponderAcceptTs(sr_1,si_1,ts,r2)) ==> r1 = r2 in process 1.
+
+--------------------------------------------------------------
+
+[runner] elapsed: 4 s
