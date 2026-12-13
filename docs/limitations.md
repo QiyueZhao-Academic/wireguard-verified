@@ -34,11 +34,11 @@ macOS**: Darwin defines the limit and ignores it, so on Darwin the wall-clock
 budget is the only bound that binds.
 
 This matters when comparing a run against the shipped results. A query that
-exhausts its budget does so for the same reason on both platforms — none of the
-three non-terminating queries here is anywhere near the memory ceiling; they
-diverge in the saturation loop and are stopped by the clock. But a future query
-that failed on memory would fail differently on the two platforms, and that
-would be a property of the machine rather than of the protocol.
+exhausts its budget does so for the same reason on both platforms. No query in
+the current suite exhausts its budget; the two slowest (P6a and P6b, about two
+minutes each) are the ones to watch on a slower machine. A query that failed on
+memory would fail differently on the two platforms, and that would be a
+property of the machine rather than of the protocol.
 
 `make doctor` reports which of the two budgets is in force. `scripts/runner.py`
 records the same fact in the header of every raw output file, so a result
@@ -47,13 +47,17 @@ machine produced it.
 
 ## Undecided queries
 
-Three ProVerif queries did not terminate within budget: agreement in the
-responder-to-initiator direction (P5a), and both KCI levels (P6a, P6b).
+An earlier release reported three ProVerif queries as non-terminating: P5a and
+both KCI levels (P6a, P6b). All three are now decided (see
+`model-notes.md`): P6a and P6b after `new er` was drawn before the responder's
+input and the queries were restricted to the honest initiator, and P5a with
+four `nounif` selection hints. `nounif` changes only the order in which
+ProVerif resolves clauses, so a proof obtained with it is a proof of the
+unmodified model.
 
-**A non-terminating query is not a proof of absence.** It says the tool could
-not settle the question within the budget and nothing whatever about the
-protocol. Two of the three were subsequently decided by Tamarin. The third,
-P5a, remains open in this artifact.
+**A non-terminating query is not a proof of absence.** Should one reappear on a
+slower machine, it says the tool could not settle the question within the
+budget and nothing whatever about the protocol.
 
 One query is inconclusive (P12c) rather than restated until something passed.
 ProVerif's over-approximation could not decide a disjunctive statement about
@@ -61,10 +65,16 @@ the responder's view of a KEM-derived pre-shared key.
 
 ## Bounded runs
 
-The ProVerif KCI queries were also attempted with the initiator bounded to one
-and to two sessions. Those runs would have established the property for that
-number of sessions only. They diverged anyway and are reported as
-non-terminating; no bounded result is claimed anywhere.
+None. An earlier revision bounded the ProVerif KCI queries (P6a, P6b) to one
+initiator session to fit the memory budget; they now run with unbounded
+sessions on both sides.
+
+## Timestamps are modelled, not their order in ProVerif
+
+The responder's TAI64N check is modelled as exact-replay rejection in both
+provers. Strict monotonicity (an older timestamp is rejected after a newer one)
+is a Tamarin *restriction*, that is an assumption about the responder, and is
+not counted as a verified property. ProVerif does not model the order at all.
 
 ## Scope: verification, not measurement
 

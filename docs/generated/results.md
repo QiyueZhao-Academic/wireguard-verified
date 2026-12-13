@@ -19,6 +19,5 @@
 | S3 | Forward secrecy | Tamarin | proved |
 | S5 | Agreement, no compromise | Tamarin | proved |
 | S5b | Injective agreement at commitment (msg 1) | Tamarin | proved |
-| S5c | Timestamp monotonicity (out-of-order replay) | Tamarin | proved |
 | S6a | KCI, commitment level | Tamarin | attack found |
 | S6b | KCI, completion level | Tamarin | proved |

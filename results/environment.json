@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "started_epoch": 1797142638,
+  "started_utc": "2026-12-13T06:17:18Z",
+  "date": "2026-12-13",
+  "system": "Darwin",
+  "os": "macOS 27.2.1",
+  "arch": "arm64",
+  "cpu": "Apple M1",
+  "logical_cores": 8,
+  "memory_gb": 8.0,
+  "python": "3.14.5",
+  "timeout_s": 300,
+  "mem_kb": 2800000,
+  "mem_cap_enforced": false,
+  "versions": {
+    "proverif": "2.05",
+    "tamarin": "1.12.0",
+    "maude": "3.5.1"
+  }
+}

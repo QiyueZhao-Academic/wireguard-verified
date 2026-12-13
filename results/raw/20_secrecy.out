@@ -1,6 +1,7 @@
 [runner] proverif -lib lib/primitives -lib lib/wireguard_core 20_secrecy.pv
 [runner] wall-clock budget: 300 s
-[runner] address-space cap: 2800000 kB (RLIMIT_AS, enforced)
+[runner] address-space cap: 2800000 kB requested, NOT ENFORCED (Darwin does not honour RLIMIT_AS); the wall-clock budget is the effective bound on this platform
+[runner] run: 2026-12-13T06:17:18Z on macOS 27.2.1
 [runner] ---- verifier output follows ----
 Linear part:
 dh(pk(x),y) = dh(pk(y),x)
@@ -236,4 +237,5 @@ Associated restriction(s):
 
 --------------------------------------------------------------
 
-[runner] elapsed: 2 s
+[runner] peak memory: 43 MB
+[runner] elapsed: 1 s

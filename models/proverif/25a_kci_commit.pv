@@ -1,7 +1,9 @@
 (* P6 -- key-compromise impersonation, responder side.
    The responder's own long-term scalar is handed to the attacker from the
-   outset.  The question is whether that lets the attacker impersonate a
-   third party TO the responder.
+   outset, and so is the pre-shared key (Definition 5 of the report: the
+   attacker "may reveal the PSK"; Tamarin's S6a/S6b allow the same).  The
+   question is whether that lets the attacker impersonate the HONEST
+   initiator SA, whose own static scalar stays secret, TO the responder.
 
    The property is split across 25a and 25b because the two levels separate
    at exactly the point that matters.  Producing a well-formed message 1
@@ -10,21 +12,35 @@
    se = DH(Si, er), which requires the initiator's scalar.  WireGuard's KCI
    resistance lives in the gap between the two.
 
-   25a asks the weaker question: has the responder committed key material for
-   a session it attributes to si? *)
+   Why HonestPeer.  Responder accepts an initiation from ANY static public
+   key, so without this restriction the attacker can simply initiate as
+   itself with a key pair of its own.  The responder then commits to a
+   session attributed to that key, no honest InitiatorBegin matches, and the
+   query fails -- even with NO compromise at all.  That is not KCI.  An
+   earlier formulation without HonestPeer reported exactly that trivial trace
+   as "attack found" (P6a), and kept the psk secret, so its "proved" (P6b)
+   rested on the psk rather than on se.  HonestPeer(SA) restricts the premise
+   to the honest initiator, as 24d_inj_begin.pv already does. *)
+
+event HonestPeer(G).
+
+(* 25a asks the weaker question: has the responder committed key material
+   for a session it attributes to the honest initiator?  Expected: attack
+   found -- the genuine KCI trace, impersonating SA with the leaked sr. *)
 
 query si: G, sr: G, ki: key, kr: key;
-      event(ResponderBegin(si, sr, ki, kr)) ==> event(InitiatorBegin(si, sr)).
+      event(ResponderBegin(si, sr, ki, kr)) && event(HonestPeer(si))
+      ==> event(InitiatorBegin(si, sr)).
 
 process
   new siA: exponent; let SA = pk(siA) in
   new srB: exponent; let SB = pk(srB) in
   new psk: key;
-  (* The responder's own static scalar is compromised. *)
-  out(net, (SA, SB, srB));
-  (* Bounded to a single initiator session.  With the responder scalar
-     in the attacker's hands, unbounded replication exceeds the memory budget
-     (documented in docs/model-notes.md).  One initiator session suffices to
-     exhibit any impersonation that reuses a single honest run, and the bound
-     is stated alongside the result rather than hidden. *)
-  ( Initiator(siA, SA, SB, psk) | (!Responder(srB, SB, psk)) )
+  event HonestPeer(SA);
+  (* The responder's own static scalar and the psk are compromised. *)
+  out(net, (SA, SB, srB, psk));
+  (* Unbounded initiator and responder sessions.  An earlier revision had to
+     bound the initiator to one session to fit the memory budget; with `new er`
+     drawn before the responder's input (lib/wireguard_core.pvl) the
+     unbounded model fits easily (about 120 MB, about two minutes). *)
+  ( (!Initiator(siA, SA, SB, psk)) | (!Responder(srB, SB, psk)) )

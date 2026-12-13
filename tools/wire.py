@@ -71,7 +71,8 @@ INITIATION = _layout([
      "32 B key plus 16 B tag. The initiator's identity; object of P8."),
     ("encrypted_timestamp", TAI64N + POLY1305_TAG, True,
      "msgTs = aead(k2, 0, tai64n, hi2)",
-     "12 B TAI64N plus 16 B tag. Monotonicity is what P9 rests on."),
+     "12 B TAI64N plus 16 B tag. The responder's per-peer freshness check "
+     "on it is what P5d and S5b (replay rejected at commitment) rest on."),
     ("mac1", POLY1305_TAG, False,
      "mac(hash(concat(LABEL_MAC1, g2b(Sr))), ...)",
      "Keyed by a public value. Proves knowledge of the responder's static "

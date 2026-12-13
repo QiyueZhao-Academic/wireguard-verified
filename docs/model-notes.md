@@ -134,24 +134,63 @@ model:
   models per-peer exact-replay rejection across unbounded sessions without
   altering any query signature and suffices to prove first-message injective
   agreement at `ResponderBegin` (`24d_inj_begin.pv`), while leaving strict
-  temporal monotonicity of out-of-order honest initiations to Tamarin
-  (`Timestamp_Monotonic` / `ts_monotonic_responder`).
-- **Skolemisation note in `Responder` and resolving `P5a`/`P6a`/`P6b`**:
-  1. `new er` and `new rid` are placed before `in(net, ...)` in `Responder`
-     (mirroring `new ei` in `Initiator`). Under `!Responder`, each session
-     still receives a fresh replication-indexed `er` and `rid`, while avoiding
-     Skolemising the verified `mac1`/AEAD input terms inside every occurrence
-     of `er`. This keeps all baseline handshake queries within 2–6 s under the
-     2.8 GB address-space cap — and eliminates the Skolem-term blowup that
-     previously caused `P6a` (`25a_kci_commit.pv`) and `P6b`
-     (`25b_kci_complete.pv`) to diverge, allowing ProVerif to decide both
-     natively (~105–109 s) in agreement with Tamarin `S6a`/`S6b`.
-  2. `P5a` (`24a_aliveness.pv`) is resolved in < 1 s by prepending four sound
-     `nounif` selection-function hints (`pk`, `dh`, `g2b`, `k2b` at weight
-     `/ 5000`, compiled by ProVerif 2.05 to `select ... / -5000`). Because
-     `nounif` only adjusts Horn-clause selection order (never weakening the
-     attacker or altering protocol semantics), any `true` verdict proved with
-     these hints strictly implies `true` for the unmodified model.
+  temporal monotonicity of out-of-order honest initiations to the Tamarin
+  restriction `Timestamp_Monotonic`. That restriction is an assumption, not a
+  result: a lemma restating it (`ts_monotonic_responder`, formerly S5c) was
+  removed because Tamarin proved it in two steps only by quoting the
+  restriction back, and it is falsified as soon as the restriction is deleted.
+  By contrast, S5b and P5d are genuine: without `Timestamp_Unique` Tamarin
+  finds a Message-1 replay against S5b.
+- **Where `new er` is drawn, and how `P5a`/`P6a`/`P6b` were decided**:
+  1. `new er` and `new rid` are drawn before `in(net, ...)` in `Responder`
+     (mirroring `new ei` in `Initiator`). Under `!Responder` this is
+     semantically the same process: the attacker cannot know `er` before it is
+     used. It changes only how ProVerif represents the name. Drawn after the
+     input, `er` becomes a function of the whole received message (including
+     the `mac1` and AEAD terms), and the clause set grows accordingly. Measured
+     with ProVerif 2.05 under the 2.8 GB cap: with `er` after the input, the
+     original model needs about 50 s and 1.7 to 2.3 GB for P1/P5b/P5c; adding
+     the `mac1` check on top makes P1, P5d, P6a and P6b exceed 2.8 GB. With
+     `er` before the input, every ProVerif query stays under 150 MB and P1 to
+     P5d take a few seconds each (the measured time and peak memory of every
+     query are in `docs/generated/cost.md`). So the hoisting is what makes
+     the `mac1` fix verifiable at all.
+  2. `P5a` (`24a_aliveness.pv`) is decided by four `nounif` selection hints
+     (`pk`, `dh`, `g2b`, `k2b`). Without them it does not finish (it exhausts
+     300 s with the hoisting, and runs out of memory without it); with them it
+     is proved in a second or two either way. `nounif`
+     changes only the order in which ProVerif resolves clauses, never the
+     attacker or the protocol, so a "true" obtained with it is a proof of the
+     unmodified model.
+  3. `P6a`/`P6b` (`25a`, `25b`) needed a further correction, not just speed.
+     `Responder` accepts any initiator static key, so the original queries
+     (`event(ResponderBegin(si, ...)) ==> event(InitiatorBegin(si, ...))`)
+     fail as soon as the attacker initiates *as itself*: ProVerif finds that
+     trace in 3 s even with **no compromise at all**. That is the "attack
+     found" first reported for P6a, and it is not KCI. The original P6b also
+     kept the psk secret, so its proof rested on the psk rather than on `se`.
+     Both files now restrict the premise to the honest initiator
+     (`HonestPeer(SA)`, as `24d_inj_begin.pv` does), leak the responder scalar
+     **and** the psk (the report's Definition 5 and Tamarin's S6a/S6b allow
+     both), and run unbounded initiator sessions. Results: P6a attack found
+     (the trace impersonates SA using `ss = DH(SA, sr)`), P6b proved; about two
+     minutes and 110 to 130 MB each. As a control, the same honest-initiator query
+     with nothing leaked is proved in a few seconds.
+
+### Checks behind these statements
+
+Run with ProVerif 2.05, Tamarin 1.12.0 and Maude 3.2 (the versions in the
+report). Each line changes one thing and records what happened.
+
+| Change | Result | What it shows |
+|---|---|---|
+| Remove the ProVerif timestamp restriction | P5d becomes false (Message-1 replay trace, 3 s); P5c stays true | P5d really rests on the timestamp check |
+| Remove `Timestamp_Unique` in Tamarin | S5b falsified (15 steps) | Same, on the Tamarin side |
+| Remove `Timestamp_Monotonic` in Tamarin | the old S5c lemma is falsified | S5c only restated the assumption, so it was removed |
+| Remove both `mac1` checks in ProVerif | no verdict changes | `mac1` is fidelity, not security (as issue #1 said) |
+| Draw `er` after the input again | P1, P5d, P6a, P6b exceed the 2.8 GB cap | the hoisting is needed for the `mac1` fix |
+| Remove the `nounif` hints from P5a | P5a exhausts 300 s again | the hints are needed |
+| Reachability: honest responder and initiator complete; two different completed sessions with the same peers | all reachable | the `mac1` checks and the timestamp restriction do not make the model empty |
 
 ## A parsing trap worth knowing about
 

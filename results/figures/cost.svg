@@ -1,37 +1,37 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='700' height='530' viewBox='0 0 700 530'>
-<rect width='700' height='530' fill='white'/>
+<svg xmlns='http://www.w3.org/2000/svg' width='700' height='510' viewBox='0 0 700 510'>
+<rect width='700' height='510' fill='white'/>
 <text x='20' y='24' font-family='Helvetica,Arial,sans-serif' font-size='13' fill='#1a1a1a' text-anchor='start' font-weight='bold'>Wall-clock cost per property</text>
 <text x='20' y='40' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>bars at the right edge exhausted the budget without reaching a verdict</text>
-<rect x='210' y='58' width='7.706422018348633' height='13' fill='#2f6f4e' opacity='0.85'/>
+<rect x='210' y='58' width='5.060240963855421' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='69' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P1  ProVerif  Session-key secrecy</text>
-<text x='223.70642201834863' y='69' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>2 s</text>
-<rect x='210' y='78' width='11.559633027522949' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='221.06024096385542' y='69' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
+<rect x='210' y='78' width='5.060240963855421' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='89' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P3  ProVerif  Forward secrecy</text>
-<text x='227.55963302752295' y='89' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
-<rect x='210' y='98' width='11.559633027522949' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='221.06024096385542' y='89' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
+<rect x='210' y='98' width='5.060240963855421' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='109' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P4  ProVerif  Post-quantum forward secrecy (psk)</text>
-<text x='227.55963302752295' y='109' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
-<rect x='210' y='118' width='11.559633027522949' height='13' fill='#6b6b6b' opacity='0.85'/>
+<text x='221.06024096385542' y='109' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
+<rect x='210' y='118' width='5.060240963855421' height='13' fill='#6b6b6b' opacity='0.85'/>
 <text x='202' y='129' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P4c  ProVerif  same, psk absent (control)</text>
-<text x='227.55963302752295' y='129' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<text x='221.06024096385542' y='129' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
 <rect x='210' y='138' width='1.5' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='149' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P5a  ProVerif  Agreement, responder to initiator</text>
 <text x='217.5' y='149' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>0 s</text>
-<rect x='210' y='158' width='11.559633027522949' height='13' fill='#2f6f4e' opacity='0.85'/>
+<rect x='210' y='158' width='5.060240963855421' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='169' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P5b  ProVerif  Agreement, initiator to responder</text>
-<text x='227.55963302752295' y='169' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
-<rect x='210' y='178' width='23.11926605504587' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='221.06024096385542' y='169' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
+<rect x='210' y='178' width='10.120481927710841' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='189' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P5c  ProVerif  Injective agreement / replay (P9)</text>
-<text x='239.11926605504587' y='189' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>6 s</text>
-<rect x='210' y='198' width='15.412844036697237' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='226.12048192771084' y='189' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>2 s</text>
+<rect x='210' y='198' width='5.060240963855421' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='209' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P5d  ProVerif  Injective agreement at commitment </text>
-<text x='231.41284403669724' y='209' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>4 s</text>
+<text x='221.06024096385542' y='209' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>1 s</text>
 <rect x='210' y='218' width='420.0' height='13' fill='#6b6b6b' opacity='0.85'/>
 <text x='202' y='229' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P6a  ProVerif  KCI, commitment level</text>
-<text x='636.0' y='229' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>109 s</text>
-<rect x='210' y='238' width='404.58715596330273' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='636.0' y='229' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>83 s</text>
+<rect x='210' y='238' width='420.0' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='249' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P6b  ProVerif  KCI, completion level</text>
-<text x='620.5871559633027' y='249' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>105 s</text>
+<text x='636.0' y='249' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>83 s</text>
 <rect x='210' y='258' width='1.5' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='269' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P12a  ProVerif  KEM-derived psk secrecy, K-PK bind</text>
 <text x='217.5' y='269' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>0 s</text>
@@ -41,33 +41,30 @@
 <rect x='210' y='298' width='1.5' height='13' fill='#6b6b6b' opacity='0.85'/>
 <text x='202' y='309' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>P12c  ProVerif  KEM-derived psk, responder-view so</text>
 <text x='217.5' y='309' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>0 s</text>
-<rect x='210' y='318' width='26.972477064220186' height='13' fill='#2f6f4e' opacity='0.85'/>
+<rect x='210' y='318' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='329' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S0  Tamarin  Model admits an honest run</text>
-<text x='242.9724770642202' y='329' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>7 s</text>
-<rect x='210' y='338' width='53.94495412844037' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='231.18072289156626' y='329' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='338' width='25.301204819277103' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='349' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S0b  Tamarin  Model admits two consecutive hones</text>
-<text x='269.9449541284404' y='349' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>14 s</text>
-<rect x='210' y='358' width='23.11926605504587' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='241.3012048192771' y='349' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>5 s</text>
+<rect x='210' y='358' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='369' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S1  Tamarin  Session-key secrecy</text>
-<text x='239.11926605504587' y='369' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>6 s</text>
-<rect x='210' y='378' width='19.266055045871553' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='231.18072289156626' y='369' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='378' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='389' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S3  Tamarin  Forward secrecy</text>
-<text x='235.26605504587155' y='389' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>5 s</text>
-<rect x='210' y='398' width='23.11926605504587' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='231.18072289156626' y='389' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='398' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='409' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S5  Tamarin  Agreement, no compromise</text>
-<text x='239.11926605504587' y='409' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>6 s</text>
-<rect x='210' y='418' width='23.11926605504587' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='231.18072289156626' y='409' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='418' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
 <text x='202' y='429' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S5b  Tamarin  Injective agreement at commitment </text>
-<text x='239.11926605504587' y='429' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>6 s</text>
-<rect x='210' y='438' width='15.412844036697237' height='13' fill='#2f6f4e' opacity='0.85'/>
-<text x='202' y='449' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S5c  Tamarin  Timestamp monotonicity (out-of-ord</text>
-<text x='231.41284403669724' y='449' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>4 s</text>
-<rect x='210' y='458' width='26.972477064220186' height='13' fill='#6b6b6b' opacity='0.85'/>
-<text x='202' y='469' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S6a  Tamarin  KCI, commitment level</text>
-<text x='242.9724770642202' y='469' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>7 s</text>
-<rect x='210' y='478' width='23.11926605504587' height='13' fill='#2f6f4e' opacity='0.85'/>
-<text x='202' y='489' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S6b  Tamarin  KCI, completion level</text>
-<text x='239.11926605504587' y='489' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>6 s</text>
-<line x1='210' y1='498' x2='630' y2='498' stroke='#1a1a1a' stroke-width='1'/>
-<text x='420.0' y='516' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='middle' font-weight='normal'>seconds</text>
+<text x='231.18072289156626' y='429' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='438' width='15.180722891566262' height='13' fill='#6b6b6b' opacity='0.85'/>
+<text x='202' y='449' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S6a  Tamarin  KCI, commitment level</text>
+<text x='231.18072289156626' y='449' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<rect x='210' y='458' width='15.180722891566262' height='13' fill='#2f6f4e' opacity='0.85'/>
+<text x='202' y='469' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#1a1a1a' text-anchor='end' font-weight='normal'>S6b  Tamarin  KCI, completion level</text>
+<text x='231.18072289156626' y='469' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='start' font-weight='normal'>3 s</text>
+<line x1='210' y1='478' x2='630' y2='478' stroke='#1a1a1a' stroke-width='1'/>
+<text x='420.0' y='496' font-family='Helvetica,Arial,sans-serif' font-size='9' fill='#6b6b6b' text-anchor='middle' font-weight='normal'>seconds</text>
 </svg>

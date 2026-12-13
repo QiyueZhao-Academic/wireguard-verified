@@ -1,6 +1,7 @@
 [runner] proverif -lib lib/primitives -lib lib/kem pq/31_kem_psk_reencap.pv
 [runner] wall-clock budget: 300 s
-[runner] address-space cap: 2800000 kB (RLIMIT_AS, enforced)
+[runner] address-space cap: 2800000 kB requested, NOT ENFORCED (Darwin does not honour RLIMIT_AS); the wall-clock budget is the effective bound on this platform
+[runner] run: 2026-12-13T06:17:18Z on macOS 27.2.1
 [runner] ---- verifier output follows ----
 Linear part:
 dh(pk(x),y) = dh(pk(y),x)
@@ -240,4 +241,5 @@ Query event(PskResponder(p,k)) ==> event(PskInitiator(p,k)) || attacker(k) canno
 
 --------------------------------------------------------------
 
+[runner] peak memory: 8 MB
 [runner] elapsed: 0 s

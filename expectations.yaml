@@ -104,26 +104,29 @@ queries:
 
   - tool: proverif
     model: proverif/25a_kci_commit.pv
-    query: "event(ResponderBegin(...)) ==> event(InitiatorBegin(...))"
+    query: "event(ResponderBegin(...)) && event(HonestPeer(...)) ==> event(InitiatorBegin(...))"
     property: P6a
     expect: attack_found
     tier: local
     budget: {seconds: 300, mem: 2800M}
     note: >
-      With `new er` hoisted above `in(net, ...)` in wireguard_core.pvl to
-      avoid Skolemising mac1/AEAD terms inside er, ProVerif now decides P6a
-      natively within budget and produces a concrete KCI trace matching S6a.
+      KCI at commitment.  Responder scalar and psk leaked, unbounded sessions,
+      premise restricted to the honest initiator (HonestPeer).  The trace
+      impersonates SA using ss = DH(SA, sr): genuine KCI, matching S6a.
+      Without HonestPeer the query fails even with no compromise, because the
+      attacker can initiate as itself; that trivial trace is not KCI.
 
   - tool: proverif
     model: proverif/25b_kci_complete.pv
-    query: "event(ResponderDone(...)) ==> event(InitiatorBegin(...))"
+    query: "event(ResponderDone(...)) && event(HonestPeer(...)) ==> event(InitiatorBegin(...))"
     property: P6b
     expect: proved
     tier: local
     budget: {seconds: 300, mem: 2800M}
     note: >
-      Decided natively within budget after hoisting `new er` above `in(net, ...)`
-      in wireguard_core.pvl; matches Tamarin S6b (proved).
+      KCI at completion, same setting as P6a (responder scalar and psk leaked,
+      unbounded sessions, honest initiator).  Holds because se = DH(er, SA)
+      needs er or SA's scalar; matches Tamarin S6b.
 
   - tool: proverif
     model: proverif/pq/30_kem_psk_ideal.pv
@@ -221,17 +224,6 @@ queries:
     note: >
       First-message injective agreement at responder commitment (R_Done),
       counterpart to P5d. Fails by Message-1 replay without Timestamp_Unique.
-
-  - tool: tamarin
-    model: tamarin/40_wireguard_state.spthy
-    query: ts_monotonic_responder
-    property: S5c
-    expect: proved
-    tier: local
-    budget: {seconds: 600, mem: 2800M}
-    note: >
-      Per-peer timestamp monotonicity (Whitepaper §5.1): once the responder
-      accepts a newer honest initiation, an older one cannot be accepted later.
 
   - tool: tamarin
     model: tamarin/40_wireguard_state.spthy

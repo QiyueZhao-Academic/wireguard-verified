@@ -28,11 +28,17 @@ def main() -> int:
         return 1
 
     entries = json.loads(RESULTS.read_text())["entries"]
+    # Count properties (the rows of the report's Table 2), not raw queries:
+    # one model file can hold several queries, and the report and README
+    # count properties.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import render_tables
+    rows = render_tables.rows()
     counts: dict[str, int] = {}
-    for e in entries:
-        counts[e["outcome"]] = counts.get(e["outcome"], 0) + 1
+    for r in rows:
+        counts[r[3]] = counts.get(r[3], 0) + 1
 
-    print(f"\n{BOLD}Results{RST}")
+    print(f"\n{BOLD}Results{RST}  ({len(rows)} properties)")
     for k in ("proved", "attack_found", "inconclusive", "nonterminating"):
         if k in counts:
             print(f"  {counts[k]:>3}  {MARK[k]}")
@@ -56,6 +62,7 @@ def main() -> int:
 
     print(f"\n{BOLD}Artifacts{RST}")
     for p, what in (("results/results.json", "machine-readable results"),
+                    ("results/environment.json", "machine and tool versions of the run"),
                     ("results/figures/", "SVG figures"),
                     ("results/traces/", "attack derivations"),
                     ("docs/generated/results.md", "result table")):

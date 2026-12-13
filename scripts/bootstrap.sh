@@ -167,7 +167,7 @@ step "Result"
 if [ -z "$FAILED" ]; then
   echo "    all dependencies satisfied"
   echo
-  echo "    next:  make everything      (full pipeline, about 9 minutes)"
+  echo "    next:  make everything      (full pipeline, 5-8 minutes)"
   echo "    or:    make doctor          (see exactly what is available)"
   exit 0
 else

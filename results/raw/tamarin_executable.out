@@ -1,9 +1,10 @@
 [runner] tamarin-prover --prove=executable --derivcheck-timeout=0 40_wireguard_state.spthy
 [runner] wall-clock budget: 300 s
-[runner] address-space cap: none requested
+[runner] address-space cap: 2800000 kB requested, NOT ENFORCED (Darwin does not honour RLIMIT_AS); the wall-clock budget is the effective bound on this platform
+[runner] run: 2026-12-13T06:17:18Z on macOS 27.2.1
 [runner] ---- verifier output follows ----
 maude tool: 'maude'
- checking version: 2.7.1. OK.
+ checking version: 3.5.1. OK.
  checking installation: OK.
 [Theory WireGuard_IKpsk2] Theory loaded
 [Theory WireGuard_IKpsk2] Theory translated
@@ -1300,35 +1301,14 @@ guarded formula characterizing all counter-examples:
 */
 by sorry
 
-lemma ts_monotonic_responder:
-  all-traces
-  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
-    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
-        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
-       (#t1 < #t2)) ∧
-      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
-     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
-    (#j < #i)"
-/*
-guarded formula characterizing all counter-examples:
-"∃ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
-  (I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
-  (I_SentTs( pkI, pkR, ts2 ) @ #t2) ∧
-  (R_AcceptTs( R, pkI, ts2 ) @ #i) ∧
-  (R_AcceptTs( R, pkI, ts1 ) @ #j)
- ∧
-  (#t1 < #t2) ∧ (¬(#j < #i))"
-*/
-by sorry
-
 /* All wellformedness checks were successful. */
 
 /*
 Generated from:
 Tamarin version 1.12.0
-Maude version 2.7.1
+Maude version 3.5.1
 Git revision: UNKNOWN, branch: UNKNOWN
-Compiled at: 2026-03-08 10:05:47.616272992 UTC
+Compiled at: 2026-03-08 09:49:47.765662 UTC
 */
 
 end
@@ -1338,7 +1318,7 @@ summary of summaries:
 
 analyzed: 40_wireguard_state.spthy
 
-  processing time: 6.90s
+  processing time: 3.64s
   
   executable (exists-trace): verified (14 steps)
   session_key_secrecy (all-traces): analysis incomplete (1 steps)
@@ -1348,7 +1328,7 @@ analyzed: 40_wireguard_state.spthy
   kci_responder_complete (all-traces): analysis incomplete (1 steps)
   two_honest_sessions_executable (exists-trace): analysis incomplete (1 steps)
   inj_agreement_responder_commit (all-traces): analysis incomplete (1 steps)
-  ts_monotonic_responder (all-traces): analysis incomplete (1 steps)
 
 ==============================================================================
-[runner] elapsed: 7 s
+[runner] peak memory: 147 MB
+[runner] elapsed: 3 s

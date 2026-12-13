@@ -15,20 +15,20 @@
 <text x="250.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">Tamarin: term-for-term</text>
 <rect x="468.0" y="88.0" width="240.0" height="78.0" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
 <rect x="468.0" y="98.0" width="4.0" height="58.0" rx="2" fill="#2f6f4e" stroke="none" stroke-width="1"/>
-<text x="484.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">ProVerif · 12 properties</text>
+<text x="484.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">ProVerif · 13 properties</text>
 <text x="484.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">phases: compromise after the fact</text>
 <text x="484.0" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">forward + post-quantum secrecy</text>
 <rect x="468.0" y="176.0" width="240.0" height="78.0" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
 <rect x="468.0" y="186.0" width="4.0" height="58.0" rx="2" fill="#2f6f4e" stroke="none" stroke-width="1"/>
-<text x="484.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Tamarin · 6 lemmas</text>
+<text x="484.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Tamarin · 8 lemmas</text>
 <text x="484.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">action facts: event ordering</text>
 <text x="484.0" y="244.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">KCI at commitment + completion</text>
 <rect x="738.0" y="96.0" width="194.0" height="144.0" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
 <rect x="738.0" y="106.0" width="4.0" height="124.0" rx="2" fill="#0969da" stroke="none" stroke-width="1"/>
-<text x="754.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f2328" text-anchor="start">18 verdicts</text>
-<text x="754.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">11 proved, 3 attacks,</text>
+<text x="754.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1f2328" text-anchor="start">21 verdicts</text>
+<text x="754.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">16 proved, 4 attacks,</text>
 <text x="754.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">1 inconclusive,</text>
-<text x="754.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">3 non-terminating</text>
+<text x="754.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">0 non-terminating</text>
 <text x="754.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start">vs. expectations.yaml</text>
 <line x1="204" y1="142" x2="223.6" y2="142" stroke="#6e7781" stroke-width="2"/><polygon points="232,142 222.2,136.4 222.2,147.6" fill="#6e7781"/>
 <polyline points="430,142 449,142 449,127 466,127" fill="none" stroke="#6e7781" stroke-width="2"/>

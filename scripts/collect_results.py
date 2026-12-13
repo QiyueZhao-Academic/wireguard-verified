@@ -23,13 +23,17 @@ RAW = ROOT / "results" / "raw"
 OUT = ROOT / "results" / "results.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from runner import ELAPSED_MARKER, KILL_MARKER  # noqa: E402
+from runner import ELAPSED_MARKER, KILL_MARKER, PEAK_MARKER  # noqa: E402
 
 # Wall-clock cost, written by runner.py as the last line of every output file.
 # Absent from output produced before runner.py existed, so it is optional
 # everywhere downstream: a missing timing is recorded as null and rendered as
 # "n/r" rather than guessed at.
 PV_ELAPSED = re.compile(re.escape(ELAPSED_MARKER) + r"\s*(\d+)\s*s", re.M)
+
+# Peak resident memory in MB, written by runner.py next to the elapsed line.
+# Optional for the same reason: older output files do not carry it.
+PEAK = re.compile(re.escape(PEAK_MARKER) + r"\s*(\d+)\s*MB", re.M)
 
 # Lines the runner itself appends after the verifier has finished.  They are
 # stripped before the truncation signature below is tested: that signature is
@@ -40,6 +44,12 @@ RUNNER_LINE = re.compile(r"(?:^\[runner\][^\n]*\n?)+\Z", re.M)
 def elapsed_of(text: str) -> int | None:
     """Wall-clock seconds for this invocation, or None if it was not recorded."""
     m = PV_ELAPSED.search(text)
+    return int(m.group(1)) if m else None
+
+
+def peak_of(text: str) -> int | None:
+    """Peak resident memory in MB for this invocation, or None if not recorded."""
+    m = PEAK.search(text)
     return int(m.group(1)) if m else None
 
 # --- ProVerif ---------------------------------------------------------------
@@ -92,6 +102,7 @@ def collect() -> dict:
         text = f.read_text(errors="replace")
         tool = "tamarin" if f.name.startswith("tamarin_") else "proverif"
         secs = elapsed_of(text)
+        peak = peak_of(text)
         found = classify_tamarin(text) if tool == "tamarin" else classify_proverif(text)
         if not found:
             # No verdict line.  Three causes, and the difference matters: a
@@ -119,7 +130,7 @@ def collect() -> dict:
                 reason = "no verdict recorded"
             entries.append({"tool": tool, "source": f.name, "query": None,
                             "outcome": "nonterminating", "reason": reason,
-                            "elapsed_s": secs})
+                            "elapsed_s": secs, "peak_mb": peak})
             continue
         for r in found:
             # Every query in a file shares that file's invocation, so they
@@ -127,7 +138,7 @@ def collect() -> dict:
             # among the queries -- would invent a per-query figure the tool
             # never reported.
             entries.append({"tool": tool, "source": f.name, **r,
-                            "elapsed_s": secs})
+                            "elapsed_s": secs, "peak_mb": peak})
     return {"schema": 1, "entries": entries}
 
 

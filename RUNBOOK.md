@@ -18,7 +18,8 @@ bash ~/wg-verified/wireguard-verified/run.sh
 
 That is the entire procedure. It installs ProVerif and Tamarin, runs both
 model suites, checks every verdict against `expectations.yaml`, regenerates
-the figures and tables, and prints a summary. About nine minutes on an M1.
+the figures and tables, and prints a summary.
+Roughly five to eight minutes on an M1.
 
 ### The other three commands
 
@@ -49,20 +50,21 @@ or downgraded.
 ```
 === 1/4  environment ===
 === 2/4  static checks ===
-=== 3/4  verification ===          <- the long part, about 8 minutes
+=== 3/4  verification ===          <- the long part, about 4-6 minutes
 === 4/4  figures and tables ===
 ```
 
-Three ProVerif queries sit at their full budget and then move on:
+Two ProVerif queries take noticeably longer than the rest, about two minutes
+each on a typical machine:
 
 ```
-  proverif 24a_aliveness           300s  budget exhausted at 300s
-  proverif 25a_kci_commit          300s  budget exhausted at 300s
-  proverif 25b_kci_complete        300s  budget exhausted at 300s
+  proverif 25a_kci_commit          ... attack found
+  proverif 25b_kci_complete        ... proved
 ```
 
-**That is correct and expected.** P5a, P6a and P6b are supposed to exhaust
-their budget; see section 3. The run ends with `expectations 18/18 match`.
+**That is correct and expected.** These are the KCI queries P6a and P6b. No
+query should reach the 300 s budget any more; if one does, see section 3. The
+verification ends with `expectations 21/21 match`.
 
 ### If a tool is missing
 
@@ -133,7 +135,7 @@ Then:
 make verify-tamarin
 ```
 
-All six lemmas complete in about forty seconds in total.
+All eight lemmas complete in about a minute in total.
 
 ### ProVerif
 
@@ -167,7 +169,7 @@ Then:
 make verify-proverif
 ```
 
-Expect roughly seven minutes.
+Expect roughly four to six minutes.
 
 ---
 
@@ -204,17 +206,22 @@ so a killed run and a crashed one are never confused.
 make verify
 ```
 
-The last line should read `expectations 18/18 match`.
+The last line should read `expectations 21/21 match`.
 
-**A failing query is not necessarily a problem.** Three queries are *expected*
-to exhaust their budget, and two models are *expected* to be refuted:
+**A failing query is not necessarily a problem.** Four queries are *expected*
+to be refuted:
 
 | Query | Expected | Why |
 |---|---|---|
 | P4c (`23_pq_fs_nopsk`) | attack found | It is the control. Without a psk a quantum attacker recovers the transport keys. If this ever passed, the model had drifted. |
 | P12b (`31_kem_psk_reencap`) | attack found | Control for P12a. Without K-PK binding the attacker redirects the ciphertext to a key it controls. |
 | S6a (`kci_responder_commit`) | attack found | The KCI result. With the responder's static key compromised, the responder commits key material to a session it attributes to an honest initiator. |
-| P5a, P6a, P6b | non-terminating | ProVerif does not converge on these; see `docs/tool-comparison.md`. Tamarin decides two of them. |
+| P6a (`25a_kci_commit`) | attack found | ProVerif's counterpart of S6a: the attacker holds the responder's key and impersonates the honest initiator. Takes about two minutes. |
+
+If P6a or P6b ever shows `nonterminating`, the machine was slower than the
+300 s budget allows. Re-run that query alone with a longer budget:
+`TIMEOUT=600 bash scripts/run_models.sh 25a_kci_commit`, then
+`make tables`.
 
 `make verify` fails only on a *mismatch* with `expectations.yaml`, which is the
 point: it is a regression suite, not a green-tick generator.
@@ -222,7 +229,7 @@ point: it is a regression suite, not a green-tick generator.
 ### When something does not match
 
 ```
-  expectations     17/18 match
+  expectations     20/21 match
     [S6a] tamarin_kci_responder_commit.out: expected attack_found, observed proved
 ```
 
@@ -309,18 +316,18 @@ make summary       # headline results
 
 | Command | Needs | Time |
 |---|---|---|
-| `bash run.sh` | nothing (installs what it needs) | ~9 min |
+| `bash run.sh` | nothing (installs what it needs) | ~5-8 min |
 | `bash run.sh --check` | Python 3 | instant |
 | `make install` | Homebrew on macOS | ~5 min first time, seconds after |
-| `make everything` | nothing (degrades gracefully) | ~9 min |
+| `make everything` | nothing (degrades gracefully) | ~5-8 min |
 | `make doctor` | Python 3 | instant |
 | `make check` | Python 3 | instant |
 | `make figures` | Python 3 | instant |
 | `make tables` | Python 3 | instant |
 | `make wire-doc` | Python 3 | instant |
-| `make verify-tamarin` | Tamarin | ~40 s |
-| `make verify-proverif` | ProVerif | ~7 min |
-| `make verify` | both | ~8 min |
+| `make verify-tamarin` | Tamarin | ~1 min |
+| `make verify-proverif` | ProVerif | ~4-6 min |
+| `make verify` | both | ~5-7 min |
 | `make summary` | Python 3 | instant |
 
 ### Useful overrides

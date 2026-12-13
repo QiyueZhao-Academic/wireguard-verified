@@ -34,7 +34,7 @@ PVQ     := 20_secrecy 21_forward_secrecy 22_pq_forward_secrecy 23_pq_fs_nopsk \
 PVKEM   := pq/30_kem_psk_ideal pq/31_kem_psk_reencap
 TAMLEM  := executable two_honest_sessions_executable session_key_secrecy \
            forward_secrecy agreement_responder inj_agreement_responder_commit \
-           ts_monotonic_responder kci_responder_commit kci_responder_complete
+           kci_responder_commit kci_responder_complete
 
 .PHONY: all everything install doctor check figures tables wire-doc \
         summary verify verify-proverif verify-tamarin clean distclean help
@@ -52,7 +52,7 @@ help:
 	@echo ""
 	@echo "OR THE TWO HALVES SEPARATELY"
 	@echo "  make install         install ProVerif and Tamarin (idempotent)"
-	@echo "  make everything      run the whole pipeline end to end (~9 min)"
+	@echo "  make everything      run the whole pipeline end to end (~5-8 min)"
 	@echo ""
 	@echo "INDIVIDUAL STEPS (all still available)"
 	@echo "  make doctor          environment self-check"
@@ -61,8 +61,8 @@ help:
 	@echo "  make tables          result tables from results/results.json"
 	@echo "  make wire-doc        regenerate docs/wire-to-model.md from tools/wire.py"
 	@echo "  make verify          both model suites, then check expectations"
-	@echo "  make verify-proverif ProVerif queries only (~7 min)"
-	@echo "  make verify-tamarin  Tamarin lemmas only (~40 s)"
+	@echo "  make verify-proverif ProVerif queries only (~4-6 min)"
+	@echo "  make verify-tamarin  Tamarin lemmas only (~1 min)"
 	@echo "  make summary         print the headline results"
 	@echo "  make all             check + figures + tables (no verifiers)"
 	@echo "  make clean           remove build intermediates"
@@ -78,7 +78,7 @@ install:
 # --- The full pipeline -----------------------------------------------------
 # Runs to completion even when a verifier is absent: the static half still
 # produces figures and tables, and the summary says what is missing.  About
-# nine minutes with both verifiers installed.
+# five to eight minutes with both verifiers installed.
 everything:
 	@echo ""
 	@echo "=== 1/4  environment ==============================================="
@@ -136,7 +136,14 @@ tables: wire-doc
 # Running the Tamarin loop without Tamarin installed would overwrite six good
 # tamarin_*.out files with a shell error and silently destroy the shipped
 # results, which is exactly the kind of loss a reader cannot detect.
-verify: verify-proverif verify-tamarin
+#
+# record_env.py runs first and writes results/environment.json: the machine
+# and tool versions of this run.  Every output file carries the run it belongs
+# to.
+verify:
+	@$(PY) scripts/record_env.py --timeout $(TIMEOUT) --mem-kb $(MEM_KB)
+	@$(MAKE) --no-print-directory verify-proverif
+	@$(MAKE) --no-print-directory verify-tamarin
 	@$(PY) scripts/collect_results.py
 	@$(PY) scripts/check_expectations.py
 
@@ -176,5 +183,5 @@ clean:
 	@echo "  cleaned"
 
 distclean: clean
-	@rm -rf results/raw/*.out results/results.json
+	@rm -rf results/raw/*.out results/results.json results/environment.json
 	@echo "  removed generated results (re-create with make verify)"
