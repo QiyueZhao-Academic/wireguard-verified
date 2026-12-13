@@ -35,6 +35,13 @@ fi
 
 runner() { python3 scripts/runner.py --timeout "$TIMEOUT" --mem-kb "$MEM_KB" "$@"; }
 
+# A full run is a new run: record the machine and tool versions first, so the
+# record names the machine these outputs come from.  A single query re-run
+# (for example with a larger TIMEOUT) stays part of the run already recorded.
+if [ -z "$WANT" ]; then
+  python3 scripts/record_env.py --timeout "$TIMEOUT" --mem-kb "$MEM_KB"
+fi
+
 matched=0
 for q in $PVQ; do
   [ -n "$WANT" ] && [ "$WANT" != "$q" ] && continue

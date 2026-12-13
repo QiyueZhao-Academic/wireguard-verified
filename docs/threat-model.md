@@ -20,6 +20,13 @@ and no proof can silently depend on an assumption that was never written down.
 | Pre-shared key | published in the control models | `Reveal_Psk` rule with an action fact |
 | Discrete logarithms | phase-1 oracle | not modelled |
 
+## Responder state
+
+The responder's per-peer TAI64N check is part of both models as a
+*restriction*: an assumption that the responder performs it. Exact replay of
+a handshake initiation is rejected in both provers; Tamarin additionally
+assumes strict ordering of an initiator's timestamps. See `model-notes.md`.
+
 ## Post-quantum capability
 
 Expressed with ProVerif's phase mechanism.

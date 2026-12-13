@@ -1,15 +1,10 @@
+[runner] tamarin-prover --prove=forward_secrecy --derivcheck-timeout=0 40_wireguard_state.spthy
+[runner] wall-clock budget: 300 s
+[runner] address-space cap: 2800000 kB requested, NOT ENFORCED (Darwin does not honour RLIMIT_AS); the wall-clock budget is the effective bound on this platform
+[runner] run: 2026-12-13T06:17:18Z on macOS 27.2.1
+[runner] ---- verifier output follows ----
 maude tool: 'maude'
- checking version: WARNING:
-
- 'maude --version' returned unsupported version '3.2'
- Please install one of the following versions of Maude: 2.7.1, 3.0, 3.1, 3.2.1, 3.2.2, 3.3, 3.3.1, 3.4, 3.5, 3.5.1
-
-Detailed results from testing 'maude'
- command: maude --version
- stdin:   
- stdout:  3.2
-
- stderr:  
+ checking version: 3.5.1. OK.
  checking installation: OK.
 [Theory WireGuard_IKpsk2] Theory loaded
 [Theory WireGuard_IKpsk2] Theory translated
@@ -51,7 +46,7 @@ rule (modulo E) Reveal_Psk:
 
 rule (modulo E) I_1:
    [ Fr( ~ei ), Fr( ~ts ), !Ltk( $I, ~si ), !Pk( $R, pkR ) ]
-  --[ I_Begin( $I, $R, 'g'^~si, pkR ) ]->
+  --[ I_Begin( $I, $R, 'g'^~si, pkR ), I_SentTs( 'g'^~si, pkR, ~ts ) ]->
    [
    Out( <'g'^~ei, 
          aead(kdf2b(kdf1('ck0', 'g'^~ei), pkR^~ei), 'g'^~si, hT1(pkR, 'g'^~ei)), 
@@ -81,7 +76,7 @@ rule (modulo E) I_1:
   /*
   rule (modulo AC) I_1:
      [ Fr( ~ei ), Fr( ~ts ), !Ltk( $I, ~si ), !Pk( $R, pkR ) ]
-    --[ I_Begin( $I, $R, 'g'^~si, pkR ) ]->
+    --[ I_Begin( $I, $R, 'g'^~si, pkR ), I_SentTs( 'g'^~si, pkR, ~ts ) ]->
      [
      Out( <'g'^~ei, 
            aead(kdf2b(kdf1('ck0', 'g'^~ei), z), 'g'^~si, hT1(pkR, 'g'^~ei)), 
@@ -155,7 +150,13 @@ rule (modulo E) R_1:
         aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
              hT2('g'^~sr, Ei,
                  aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)))), 
-        m1>
+        mac(hT1('mac1', 'g'^~sr),
+            <Ei, aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)), 
+             aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+                  hT2('g'^~sr, Ei,
+                      aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei))))
+            >)
+       >
    )
    ]
   --[
@@ -175,6 +176,7 @@ rule (modulo E) R_1:
                       psk),
                 'kempty')
   ),
+  R_AcceptTs( $R, pkI, ts ),
   SessionKey( $R,
               kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr),
                                                pkI^~sr),
@@ -213,7 +215,27 @@ rule (modulo E) R_1:
                                        'g'^~er),
                                   Ei^~er),
                              pkI^~er),
-                        psk)))
+                        psk))), 
+         mac(hT1('mac1', pkI),
+             <'g'^~er, 
+              aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                        'g'^~er),
+                                   Ei^~er),
+                              pkI^~er),
+                         psk),
+                   'empty',
+                   hT5('g'^~sr, Ei,
+                       aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)),
+                       aead(kdf2b(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr), ts,
+                            hT2('g'^~sr, Ei,
+                                aead(kdf2b(kdf1('ck0', Ei), Ei^~sr), pkI, hT1('g'^~sr, Ei)))),
+                       'g'^~er,
+                       kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), Ei^~sr), pkI^~sr),
+                                            'g'^~er),
+                                       Ei^~er),
+                                  pkI^~er),
+                             psk)))
+             >)
         >
    ),
    !Session_R( $I, $R,
@@ -242,7 +264,12 @@ rule (modulo E) R_1:
           aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
                hT2('g'^~sr, Ei,
                    aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)))), 
-          m1>
+          mac(hT1('mac1', 'g'^~sr),
+              <Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)), 
+               aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+                    hT2('g'^~sr, Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei))))
+              >)
+         >
      )
      ]
     --[
@@ -260,6 +287,7 @@ rule (modulo E) R_1:
                         psk),
                   'kempty')
     ),
+    R_AcceptTs( $R, pkI, ts ),
     SessionKey( $R,
                 kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
                                            'g'^~er),
@@ -294,7 +322,25 @@ rule (modulo E) R_1:
                     kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1), 'g'^~er),
                                     z.2),
                                z.3),
-                          psk)))
+                          psk))), 
+           mac(hT1('mac1', pkI),
+               <'g'^~er, 
+                aead(kdf3c(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1),
+                                          'g'^~er),
+                                     z.2),
+                                z.3),
+                           psk),
+                     'empty',
+                     hT5('g'^~sr, Ei, aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)),
+                         aead(kdf2b(kdf2a(kdf1('ck0', Ei), z), z.1), ts,
+                              hT2('g'^~sr, Ei,
+                                  aead(kdf2b(kdf1('ck0', Ei), z), pkI, hT1('g'^~sr, Ei)))),
+                         'g'^~er,
+                         kdf3b(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', Ei), z), z.1), 'g'^~er),
+                                         z.2),
+                                    z.3),
+                               psk)))
+               >)
           >
      ),
      !Session_R( $I, $R,
@@ -322,428 +368,428 @@ rule (modulo E) R_1:
         z.2   = Ei.22^~er.20
         z.3   = DH_neutral
     
-     2. ~er   = ~er.22
-        ~sr   = ~sr.23
-        Ei    = Ei.24
-        pkI   = pkI.26
-        z     = Ei.24^~sr.23
-        z.1   = pkI.26^~sr.23
-        z.2   = Ei.24^~er.22
-        z.3   = pkI.26^~er.22
+     2. ~er   = ~er.21
+        ~sr   = ~sr.22
+        Ei    = Ei.23
+        pkI   = pkI.24
+        z     = Ei.23^~sr.22
+        z.1   = pkI.24^~sr.22
+        z.2   = Ei.23^~er.21
+        z.3   = pkI.24^~er.21
     
-     3. ~er   = ~er.22
-        ~sr   = ~sr.23
+     3. ~er   = ~er.21
+        ~sr   = ~sr.22
         Ei    = DH_neutral
-        pkI   = pkI.26
+        pkI   = pkI.24
         z     = DH_neutral
-        z.1   = pkI.26^~sr.23
+        z.1   = pkI.24^~sr.22
         z.2   = DH_neutral
-        z.3   = pkI.26^~er.22
+        z.3   = pkI.24^~er.21
     
-     4. ~er   = ~er.26
-        ~sr   = ~sr.27
-        Ei    = z.34^inv(~sr.27)
-        pkI   = pkI.30
+     4. ~er   = ~er.25
+        ~sr   = ~sr.26
+        Ei    = z.32^inv(~sr.26)
+        pkI   = pkI.28
+        z     = z.32
+        z.1   = pkI.28^~sr.26
+        z.2   = z.32^(~er.25*inv(~sr.26))
+        z.3   = pkI.28^~er.25
+    
+     5. ~er   = ~er.25
+        ~sr   = ~sr.26
+        Ei    = z.32^inv(~sr.26)
+        pkI   = DH_neutral
+        z     = z.32
+        z.1   = DH_neutral
+        z.2   = z.32^(~er.25*inv(~sr.26))
+        z.3   = DH_neutral
+    
+     6. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = Ei.29
+        pkI   = z.36^inv(~sr.28)
+        z     = Ei.29^~sr.28
+        z.1   = z.36
+        z.2   = Ei.29^~er.27
+        z.3   = z.36^(~er.27*inv(~sr.28))
+    
+     7. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = DH_neutral
+        pkI   = z.36^inv(~sr.28)
+        z     = DH_neutral
+        z.1   = z.36
+        z.2   = DH_neutral
+        z.3   = z.36^(~er.27*inv(~sr.28))
+    
+     8. ~er   = ~er.27
+        ~sr   = ~sr.28
+        Ei    = z.34^inv(~sr.28)
+        pkI   = z.36^inv(~sr.28)
         z     = z.34
-        z.1   = pkI.30^~sr.27
-        z.2   = z.34^(~er.26*inv(~sr.27))
-        z.3   = pkI.30^~er.26
+        z.1   = z.36
+        z.2   = z.34^(~er.27*inv(~sr.28))
+        z.3   = z.36^(~er.27*inv(~sr.28))
     
-     5. ~er   = ~er.26
-        ~sr   = ~sr.27
-        Ei    = z.34^inv(~sr.27)
+     9. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = Ei.238
+        pkI   = x.467^x.468
+        z     = Ei.238^~sr.237
+        z.1   = x.467^(~sr.237*x.468)
+        z.2   = Ei.238^~er.236
+        z.3   = x.467^(~er.236*x.468)
+    
+    10. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = DH_neutral
+        pkI   = x.467^x.468
+        z     = DH_neutral
+        z.1   = x.467^(~sr.237*x.468)
+        z.2   = DH_neutral
+        z.3   = x.467^(~er.236*x.468)
+    
+    11. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = x.467^x.468
+        pkI   = pkI.239
+        z     = x.467^(~sr.237*x.468)
+        z.1   = pkI.239^~sr.237
+        z.2   = x.467^(~er.236*x.468)
+        z.3   = pkI.239^~er.236
+    
+    12. ~er   = ~er.236
+        ~sr   = ~sr.237
+        Ei    = x.467^x.468
         pkI   = DH_neutral
-        z     = z.34
+        z     = x.467^(~sr.237*x.468)
         z.1   = DH_neutral
-        z.2   = z.34^(~er.26*inv(~sr.27))
+        z.2   = x.467^(~er.236*x.468)
         z.3   = DH_neutral
     
-     6. ~er   = ~er.28
-        ~sr   = ~sr.29
-        Ei    = Ei.30
-        pkI   = z.38^inv(~sr.29)
-        z     = Ei.30^~sr.29
-        z.1   = z.38
-        z.2   = Ei.30^~er.28
-        z.3   = z.38^(~er.28*inv(~sr.29))
-    
-     7. ~er   = ~er.28
-        ~sr   = ~sr.29
+    13. ~er   = ~er.237
+        ~sr   = ~sr.238
         Ei    = DH_neutral
-        pkI   = z.38^inv(~sr.29)
+        pkI   = x.469^inv((~sr.238*x.470))
         z     = DH_neutral
-        z.1   = z.38
+        z.1   = x.469^inv(x.470)
         z.2   = DH_neutral
-        z.3   = z.38^(~er.28*inv(~sr.29))
+        z.3   = x.469^(~er.237*inv((~sr.238*x.470)))
     
-     8. ~er   = ~er.28
-        ~sr   = ~sr.29
-        Ei    = z.36^inv(~sr.29)
-        pkI   = z.38^inv(~sr.29)
-        z     = z.36
-        z.1   = z.38
-        z.2   = z.36^(~er.28*inv(~sr.29))
-        z.3   = z.38^(~er.28*inv(~sr.29))
-    
-     9. ~er   = ~er.219
-        ~sr   = ~sr.220
-        Ei    = Ei.221
-        pkI   = x.433^x.434
-        z     = Ei.221^~sr.220
-        z.1   = x.433^(~sr.220*x.434)
-        z.2   = Ei.221^~er.219
-        z.3   = x.433^(~er.219*x.434)
-    
-    10. ~er   = ~er.219
-        ~sr   = ~sr.220
+    14. ~er   = ~er.237
+        ~sr   = ~sr.238
         Ei    = DH_neutral
-        pkI   = x.433^x.434
+        pkI   = x.469^(x.470*inv(~sr.238))
         z     = DH_neutral
-        z.1   = x.433^(~sr.220*x.434)
+        z.1   = x.469^x.470
         z.2   = DH_neutral
-        z.3   = x.433^(~er.219*x.434)
+        z.3   = x.469^(~er.237*x.470*inv(~sr.238))
     
-    11. ~er   = ~er.219
-        ~sr   = ~sr.220
-        Ei    = x.433^x.434
-        pkI   = pkI.223
-        z     = x.433^(~sr.220*x.434)
-        z.1   = pkI.223^~sr.220
-        z.2   = x.433^(~er.219*x.434)
-        z.3   = pkI.223^~er.219
+    15. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^x.470
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^(~sr.238*x.470)
+        z.1   = z.246
+        z.2   = x.469^(~er.237*x.470)
+        z.3   = z.246^(~er.237*inv(~sr.238))
     
-    12. ~er   = ~er.219
-        ~sr   = ~sr.220
-        Ei    = x.433^x.434
+    16. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
+        pkI   = pkI.240
+        z     = x.469^inv(x.470)
+        z.1   = pkI.240^~sr.238
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
+        z.3   = pkI.240^~er.237
+    
+    17. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
         pkI   = DH_neutral
-        z     = x.433^(~sr.220*x.434)
+        z     = x.469^inv(x.470)
         z.1   = DH_neutral
-        z.2   = x.433^(~er.219*x.434)
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
         z.3   = DH_neutral
     
-    13. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^x.436
-        pkI   = z.230^inv(~sr.221)
-        z     = x.435^(~sr.221*x.436)
-        z.1   = z.230
-        z.2   = x.435^(~er.220*x.436)
-        z.3   = z.230^(~er.220*inv(~sr.221))
+    18. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^inv((~sr.238*x.470))
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^inv(x.470)
+        z.1   = z.246
+        z.2   = x.469^(~er.237*inv((~sr.238*x.470)))
+        z.3   = z.246^(~er.237*inv(~sr.238))
     
-    14. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^inv((~sr.221*x.436))
-        pkI   = pkI.224
-        z     = x.435^inv(x.436)
-        z.1   = pkI.224^~sr.221
-        z.2   = x.435^(~er.220*inv((~sr.221*x.436)))
-        z.3   = pkI.224^~er.220
+    19. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
+        pkI   = pkI.240
+        z     = x.469^x.470
+        z.1   = pkI.240^~sr.238
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
+        z.3   = pkI.240^~er.237
     
-    15. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^inv((~sr.221*x.436))
+    20. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
         pkI   = DH_neutral
-        z     = x.435^inv(x.436)
+        z     = x.469^x.470
         z.1   = DH_neutral
-        z.2   = x.435^(~er.220*inv((~sr.221*x.436)))
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
         z.3   = DH_neutral
     
-    16. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^inv((~sr.221*x.436))
-        pkI   = z.230^inv(~sr.221)
-        z     = x.435^inv(x.436)
-        z.1   = z.230
-        z.2   = x.435^(~er.220*inv((~sr.221*x.436)))
-        z.3   = z.230^(~er.220*inv(~sr.221))
+    21. ~er   = ~er.237
+        ~sr   = ~sr.238
+        Ei    = x.469^(x.470*inv(~sr.238))
+        pkI   = z.246^inv(~sr.238)
+        z     = x.469^x.470
+        z.1   = z.246
+        z.2   = x.469^(~er.237*x.470*inv(~sr.238))
+        z.3   = z.246^(~er.237*inv(~sr.238))
     
-    17. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^(x.436*inv(~sr.221))
-        pkI   = pkI.224
-        z     = x.435^x.436
-        z.1   = pkI.224^~sr.221
-        z.2   = x.435^(~er.220*x.436*inv(~sr.221))
-        z.3   = pkI.224^~er.220
+    22. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = Ei.240
+        pkI   = x.471^inv((~sr.239*x.472))
+        z     = Ei.240^~sr.239
+        z.1   = x.471^inv(x.472)
+        z.2   = Ei.240^~er.238
+        z.3   = x.471^(~er.238*inv((~sr.239*x.472)))
     
-    18. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^(x.436*inv(~sr.221))
+    23. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = Ei.240
+        pkI   = x.471^(x.472*inv(~sr.239))
+        z     = Ei.240^~sr.239
+        z.1   = x.471^x.472
+        z.2   = Ei.240^~er.238
+        z.3   = x.471^(~er.238*x.472*inv(~sr.239))
+    
+    24. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = DH_neutral
+        pkI   = x.470^(x.471*inv((~sr.239*x.472)))
+        z     = DH_neutral
+        z.1   = x.470^(x.471*inv(x.472))
+        z.2   = DH_neutral
+        z.3   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+    
+    25. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^x.472
+        z     = z.245
+        z.1   = x.471^(~sr.239*x.472)
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*x.472)
+    
+    26. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^inv((~sr.239*x.472))
+        z     = z.245
+        z.1   = x.471^inv(x.472)
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*inv((~sr.239*x.472)))
+    
+    27. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = z.245^inv(~sr.239)
+        pkI   = x.471^(x.472*inv(~sr.239))
+        z     = z.245
+        z.1   = x.471^x.472
+        z.2   = z.245^(~er.238*inv(~sr.239))
+        z.3   = x.471^(~er.238*x.472*inv(~sr.239))
+    
+    28. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.469^x.470
+        pkI   = x.471^x.472
+        z     = x.469^(~sr.239*x.470)
+        z.1   = x.471^(~sr.239*x.472)
+        z.2   = x.469^(~er.238*x.470)
+        z.3   = x.471^(~er.238*x.472)
+    
+    29. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
+        pkI   = pkI.241
+        z     = x.470^(x.471*inv(x.472))
+        z.1   = pkI.241^~sr.239
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+        z.3   = pkI.241^~er.238
+    
+    30. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
         pkI   = DH_neutral
-        z     = x.435^x.436
+        z     = x.470^(x.471*inv(x.472))
         z.1   = DH_neutral
-        z.2   = x.435^(~er.220*x.436*inv(~sr.221))
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
         z.3   = DH_neutral
     
-    19. ~er   = ~er.220
-        ~sr   = ~sr.221
-        Ei    = x.435^(x.436*inv(~sr.221))
-        pkI   = z.230^inv(~sr.221)
-        z     = x.435^x.436
-        z.1   = z.230
-        z.2   = x.435^(~er.220*x.436*inv(~sr.221))
-        z.3   = z.230^(~er.220*inv(~sr.221))
+    31. ~er   = ~er.238
+        ~sr   = ~sr.239
+        Ei    = x.470^(x.471*inv((~sr.239*x.472)))
+        pkI   = z.247^inv(~sr.239)
+        z     = x.470^(x.471*inv(x.472))
+        z.1   = z.247
+        z.2   = x.470^(~er.238*x.471*inv((~sr.239*x.472)))
+        z.3   = z.247^(~er.238*inv(~sr.239))
     
-    20. ~er   = ~er.221
-        ~sr   = ~sr.222
-        Ei    = DH_neutral
-        pkI   = x.437^inv((~sr.222*x.438))
-        z     = DH_neutral
-        z.1   = x.437^inv(x.438)
-        z.2   = DH_neutral
-        z.3   = x.437^(~er.221*inv((~sr.222*x.438)))
+    32. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = Ei.241
+        pkI   = x.472^(x.473*inv((~sr.240*x.474)))
+        z     = Ei.241^~sr.240
+        z.1   = x.472^(x.473*inv(x.474))
+        z.2   = Ei.241^~er.239
+        z.3   = x.472^(~er.239*x.473*inv((~sr.240*x.474)))
     
-    21. ~er   = ~er.221
-        ~sr   = ~sr.222
-        Ei    = DH_neutral
-        pkI   = x.437^(x.438*inv(~sr.222))
-        z     = DH_neutral
-        z.1   = x.437^x.438
-        z.2   = DH_neutral
-        z.3   = x.437^(~er.221*x.438*inv(~sr.222))
+    33. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = z.246^inv(~sr.240)
+        pkI   = x.472^(x.473*inv((~sr.240*x.474)))
+        z     = z.246
+        z.1   = x.472^(x.473*inv(x.474))
+        z.2   = z.246^(~er.239*inv(~sr.240))
+        z.3   = x.472^(~er.239*x.473*inv((~sr.240*x.474)))
     
-    22. ~er   = ~er.221
-        ~sr   = ~sr.222
-        Ei    = x.436^(x.437*inv((~sr.222*x.438)))
-        pkI   = pkI.225
-        z     = x.436^(x.437*inv(x.438))
-        z.1   = pkI.225^~sr.222
-        z.2   = x.436^(~er.221*x.437*inv((~sr.222*x.438)))
-        z.3   = pkI.225^~er.221
+    34. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^x.472
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^(~sr.240*x.472)
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*x.472)
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
     
-    23. ~er   = ~er.221
-        ~sr   = ~sr.222
-        Ei    = x.436^(x.437*inv((~sr.222*x.438)))
-        pkI   = DH_neutral
-        z     = x.436^(x.437*inv(x.438))
-        z.1   = DH_neutral
-        z.2   = x.436^(~er.221*x.437*inv((~sr.222*x.438)))
-        z.3   = DH_neutral
+    35. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^x.472
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^(~sr.240*x.472)
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*x.472)
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
     
-    24. ~er   = ~er.221
-        ~sr   = ~sr.222
-        Ei    = x.436^(x.437*inv((~sr.222*x.438)))
-        pkI   = z.231^inv(~sr.222)
-        z     = x.436^(x.437*inv(x.438))
-        z.1   = z.231
-        z.2   = x.436^(~er.221*x.437*inv((~sr.222*x.438)))
-        z.3   = z.231^(~er.221*inv(~sr.222))
+    36. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^x.474
+        z     = x.471^inv(x.472)
+        z.1   = x.473^(~sr.240*x.474)
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*x.474)
     
-    25. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = Ei.224
-        pkI   = x.439^inv((~sr.223*x.440))
-        z     = Ei.224^~sr.223
-        z.1   = x.439^inv(x.440)
-        z.2   = Ei.224^~er.222
-        z.3   = x.439^(~er.222*inv((~sr.223*x.440)))
+    37. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^inv(x.472)
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
     
-    26. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = Ei.224
-        pkI   = x.439^(x.440*inv(~sr.223))
-        z     = Ei.224^~sr.223
-        z.1   = x.439^x.440
-        z.2   = Ei.224^~er.222
-        z.3   = x.439^(~er.222*x.440*inv(~sr.223))
+    38. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^inv((~sr.240*x.472))
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^inv(x.472)
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*inv((~sr.240*x.472)))
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
     
-    27. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = DH_neutral
-        pkI   = x.438^(x.439*inv((~sr.223*x.440)))
-        z     = DH_neutral
-        z.1   = x.438^(x.439*inv(x.440))
-        z.2   = DH_neutral
-        z.3   = x.438^(~er.222*x.439*inv((~sr.223*x.440)))
+    39. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^x.474
+        z     = x.471^x.472
+        z.1   = x.473^(~sr.240*x.474)
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*x.474)
     
-    28. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = z.230^inv(~sr.223)
-        pkI   = x.439^x.440
-        z     = z.230
-        z.1   = x.439^(~sr.223*x.440)
-        z.2   = z.230^(~er.222*inv(~sr.223))
-        z.3   = x.439^(~er.222*x.440)
+    40. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^inv((~sr.240*x.474))
+        z     = x.471^x.472
+        z.1   = x.473^inv(x.474)
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*inv((~sr.240*x.474)))
     
-    29. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = z.230^inv(~sr.223)
-        pkI   = x.439^inv((~sr.223*x.440))
-        z     = z.230
-        z.1   = x.439^inv(x.440)
-        z.2   = z.230^(~er.222*inv(~sr.223))
-        z.3   = x.439^(~er.222*inv((~sr.223*x.440)))
+    41. ~er   = ~er.239
+        ~sr   = ~sr.240
+        Ei    = x.471^(x.472*inv(~sr.240))
+        pkI   = x.473^(x.474*inv(~sr.240))
+        z     = x.471^x.472
+        z.1   = x.473^x.474
+        z.2   = x.471^(~er.239*x.472*inv(~sr.240))
+        z.3   = x.473^(~er.239*x.474*inv(~sr.240))
     
-    30. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = z.230^inv(~sr.223)
-        pkI   = x.439^(x.440*inv(~sr.223))
-        z     = z.230
-        z.1   = x.439^x.440
-        z.2   = z.230^(~er.222*inv(~sr.223))
-        z.3   = x.439^(~er.222*x.440*inv(~sr.223))
+    42. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^x.473
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^(~sr.241*x.473)
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*x.473)
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
     
-    31. ~er   = ~er.222
-        ~sr   = ~sr.223
-        Ei    = x.436^x.437
-        pkI   = x.439^x.440
-        z     = x.436^(~sr.223*x.437)
-        z.1   = x.439^(~sr.223*x.440)
-        z.2   = x.436^(~er.222*x.437)
-        z.3   = x.439^(~er.222*x.440)
+    43. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^inv((~sr.241*x.473))
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^inv(x.473)
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*inv((~sr.241*x.473)))
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
     
-    32. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = Ei.225
-        pkI   = x.440^(x.441*inv((~sr.224*x.442)))
-        z     = Ei.225^~sr.224
-        z.1   = x.440^(x.441*inv(x.442))
-        z.2   = Ei.225^~er.223
-        z.3   = x.440^(~er.223*x.441*inv((~sr.224*x.442)))
+    44. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv(~sr.241))
+        pkI   = x.474^(x.475*inv((~sr.241*x.476)))
+        z     = x.472^x.473
+        z.1   = x.474^(x.475*inv(x.476))
+        z.2   = x.472^(~er.240*x.473*inv(~sr.241))
+        z.3   = x.474^(~er.240*x.475*inv((~sr.241*x.476)))
     
-    33. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = z.231^inv(~sr.224)
-        pkI   = x.440^(x.441*inv((~sr.224*x.442)))
-        z     = z.231
-        z.1   = x.440^(x.441*inv(x.442))
-        z.2   = z.231^(~er.223*inv(~sr.224))
-        z.3   = x.440^(~er.223*x.441*inv((~sr.224*x.442)))
+    45. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^x.476
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^(~sr.241*x.476)
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*x.476)
     
-    34. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^x.439
-        pkI   = x.441^inv((~sr.224*x.442))
-        z     = x.438^(~sr.224*x.439)
-        z.1   = x.441^inv(x.442)
-        z.2   = x.438^(~er.223*x.439)
-        z.3   = x.441^(~er.223*inv((~sr.224*x.442)))
+    46. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^inv((~sr.241*x.476))
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^inv(x.476)
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*inv((~sr.241*x.476)))
     
-    35. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^x.439
-        pkI   = x.441^(x.442*inv(~sr.224))
-        z     = x.438^(~sr.224*x.439)
-        z.1   = x.441^x.442
-        z.2   = x.438^(~er.223*x.439)
-        z.3   = x.441^(~er.223*x.442*inv(~sr.224))
+    47. ~er   = ~er.240
+        ~sr   = ~sr.241
+        Ei    = x.472^(x.473*inv((~sr.241*x.474)))
+        pkI   = x.475^(x.476*inv(~sr.241))
+        z     = x.472^(x.473*inv(x.474))
+        z.1   = x.475^x.476
+        z.2   = x.472^(~er.240*x.473*inv((~sr.241*x.474)))
+        z.3   = x.475^(~er.240*x.476*inv(~sr.241))
     
-    36. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^inv((~sr.224*x.439))
-        pkI   = x.441^x.442
-        z     = x.438^inv(x.439)
-        z.1   = x.441^(~sr.224*x.442)
-        z.2   = x.438^(~er.223*inv((~sr.224*x.439)))
-        z.3   = x.441^(~er.223*x.442)
-    
-    37. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^inv((~sr.224*x.439))
-        pkI   = x.441^inv((~sr.224*x.442))
-        z     = x.438^inv(x.439)
-        z.1   = x.441^inv(x.442)
-        z.2   = x.438^(~er.223*inv((~sr.224*x.439)))
-        z.3   = x.441^(~er.223*inv((~sr.224*x.442)))
-    
-    38. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^inv((~sr.224*x.439))
-        pkI   = x.441^(x.442*inv(~sr.224))
-        z     = x.438^inv(x.439)
-        z.1   = x.441^x.442
-        z.2   = x.438^(~er.223*inv((~sr.224*x.439)))
-        z.3   = x.441^(~er.223*x.442*inv(~sr.224))
-    
-    39. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^(x.439*inv(~sr.224))
-        pkI   = x.441^x.442
-        z     = x.438^x.439
-        z.1   = x.441^(~sr.224*x.442)
-        z.2   = x.438^(~er.223*x.439*inv(~sr.224))
-        z.3   = x.441^(~er.223*x.442)
-    
-    40. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^(x.439*inv(~sr.224))
-        pkI   = x.441^inv((~sr.224*x.442))
-        z     = x.438^x.439
-        z.1   = x.441^inv(x.442)
-        z.2   = x.438^(~er.223*x.439*inv(~sr.224))
-        z.3   = x.441^(~er.223*inv((~sr.224*x.442)))
-    
-    41. ~er   = ~er.223
-        ~sr   = ~sr.224
-        Ei    = x.438^(x.439*inv(~sr.224))
-        pkI   = x.441^(x.442*inv(~sr.224))
-        z     = x.438^x.439
-        z.1   = x.441^x.442
-        z.2   = x.438^(~er.223*x.439*inv(~sr.224))
-        z.3   = x.441^(~er.223*x.442*inv(~sr.224))
-    
-    42. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^x.440
-        pkI   = x.442^(x.443*inv((~sr.225*x.444)))
-        z     = x.439^(~sr.225*x.440)
-        z.1   = x.442^(x.443*inv(x.444))
-        z.2   = x.439^(~er.224*x.440)
-        z.3   = x.442^(~er.224*x.443*inv((~sr.225*x.444)))
-    
-    43. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^inv((~sr.225*x.440))
-        pkI   = x.442^(x.443*inv((~sr.225*x.444)))
-        z     = x.439^inv(x.440)
-        z.1   = x.442^(x.443*inv(x.444))
-        z.2   = x.439^(~er.224*inv((~sr.225*x.440)))
-        z.3   = x.442^(~er.224*x.443*inv((~sr.225*x.444)))
-    
-    44. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^(x.440*inv(~sr.225))
-        pkI   = x.442^(x.443*inv((~sr.225*x.444)))
-        z     = x.439^x.440
-        z.1   = x.442^(x.443*inv(x.444))
-        z.2   = x.439^(~er.224*x.440*inv(~sr.225))
-        z.3   = x.442^(~er.224*x.443*inv((~sr.225*x.444)))
-    
-    45. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^(x.440*inv((~sr.225*x.441)))
-        pkI   = x.443^x.444
-        z     = x.439^(x.440*inv(x.441))
-        z.1   = x.443^(~sr.225*x.444)
-        z.2   = x.439^(~er.224*x.440*inv((~sr.225*x.441)))
-        z.3   = x.443^(~er.224*x.444)
-    
-    46. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^(x.440*inv((~sr.225*x.441)))
-        pkI   = x.443^inv((~sr.225*x.444))
-        z     = x.439^(x.440*inv(x.441))
-        z.1   = x.443^inv(x.444)
-        z.2   = x.439^(~er.224*x.440*inv((~sr.225*x.441)))
-        z.3   = x.443^(~er.224*inv((~sr.225*x.444)))
-    
-    47. ~er   = ~er.224
-        ~sr   = ~sr.225
-        Ei    = x.439^(x.440*inv((~sr.225*x.441)))
-        pkI   = x.443^(x.444*inv(~sr.225))
-        z     = x.439^(x.440*inv(x.441))
-        z.1   = x.443^x.444
-        z.2   = x.439^(~er.224*x.440*inv((~sr.225*x.441)))
-        z.3   = x.443^(~er.224*x.444*inv(~sr.225))
-    
-    48. ~er   = ~er.225
-        ~sr   = ~sr.226
-        Ei    = x.440^(x.441*inv((~sr.226*x.442)))
-        pkI   = x.444^(x.445*inv((~sr.226*x.446)))
-        z     = x.440^(x.441*inv(x.442))
-        z.1   = x.444^(x.445*inv(x.446))
-        z.2   = x.440^(~er.225*x.441*inv((~sr.226*x.442)))
-        z.3   = x.444^(~er.225*x.445*inv((~sr.226*x.446)))
+    48. ~er   = ~er.241
+        ~sr   = ~sr.242
+        Ei    = x.473^(x.474*inv((~sr.242*x.475)))
+        pkI   = x.476^(x.477*inv((~sr.242*x.478)))
+        z     = x.473^(x.474*inv(x.475))
+        z.1   = x.476^(x.477*inv(x.478))
+        z.2   = x.473^(~er.241*x.474*inv((~sr.242*x.475)))
+        z.3   = x.476^(~er.241*x.477*inv((~sr.242*x.478)))
     
     49. Ei    = DH_neutral
         pkI   = DH_neutral
@@ -760,7 +806,13 @@ rule (modulo E) I_2:
    In( <Er, 
         aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'empty',
              hT5(pkR, 'g'^~ei, msgS, msgT, Er,
-                 kdf3b(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk)))
+                 kdf3b(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk))), 
+        mac(hT1('mac1', 'g'^~si),
+            <Er, 
+             aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk), 'empty',
+                  hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                      kdf3b(kdf1(kdf1(kdf1(ck3, Er), Er^~ei), Er^~si), psk)))
+            >)
        >
    )
    ]
@@ -791,7 +843,13 @@ rule (modulo E) I_2:
      In( <Er, 
           aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'empty',
                hT5(pkR, 'g'^~ei, msgS, msgT, Er,
-                   kdf3b(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk)))
+                   kdf3b(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk))), 
+          mac(hT1('mac1', 'g'^~si),
+              <Er, 
+               aead(kdf3c(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk), 'empty',
+                    hT5(pkR, 'g'^~ei, msgS, msgT, Er,
+                        kdf3b(kdf1(kdf1(kdf1(ck3, Er), z), z.1), psk)))
+              >)
          >
      )
      ]
@@ -838,89 +896,89 @@ rule (modulo E) I_2:
         z     = z.35^(~ei.25*inv(~si.26))
         z.1   = z.35
     
-     5. ~ei   = ~ei.178
-        ~si   = ~si.179
-        Er    = x.351^x.352
-        z     = x.351^(~ei.178*x.352)
-        z.1   = x.351^(~si.179*x.352)
+     5. ~ei   = ~ei.206
+        ~si   = ~si.207
+        Er    = x.407^x.408
+        z     = x.407^(~ei.206*x.408)
+        z.1   = x.407^(~si.207*x.408)
     
-     6. ~ei   = ~ei.179
-        ~si   = ~ei.179
-        Er    = x.353^inv((~ei.179*x.354))
-        z     = x.353^inv(x.354)
-        z.1   = x.353^inv(x.354)
+     6. ~ei   = ~ei.207
+        ~si   = ~ei.207
+        Er    = x.409^inv((~ei.207*x.410))
+        z     = x.409^inv(x.410)
+        z.1   = x.409^inv(x.410)
     
-     7. ~ei   = ~ei.179
-        ~si   = ~ei.179
-        Er    = x.353^(x.354*inv(~ei.179))
-        z     = x.353^x.354
-        z.1   = x.353^x.354
+     7. ~ei   = ~ei.207
+        ~si   = ~ei.207
+        Er    = x.409^(x.410*inv(~ei.207))
+        z     = x.409^x.410
+        z.1   = x.409^x.410
     
-     8. ~ei   = ~ei.179
-        ~si   = ~si.180
-        Er    = x.353^inv((~si.180*x.354))
-        z     = x.353^(~ei.179*inv((~si.180*x.354)))
-        z.1   = x.353^inv(x.354)
+     8. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.409^inv((~si.208*x.410))
+        z     = x.409^(~ei.207*inv((~si.208*x.410)))
+        z.1   = x.409^inv(x.410)
     
-     9. ~ei   = ~ei.179
-        ~si   = ~si.180
-        Er    = x.353^(x.354*inv(~si.180))
-        z     = x.353^(~ei.179*x.354*inv(~si.180))
-        z.1   = x.353^x.354
+     9. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.409^(x.410*inv(~si.208))
+        z     = x.409^(~ei.207*x.410*inv(~si.208))
+        z.1   = x.409^x.410
     
-    10. ~ei   = ~ei.179
-        ~si   = ~si.180
-        Er    = x.354^inv((~ei.179*~si.180))
-        z     = x.354^inv(~si.180)
-        z.1   = x.354^inv(~ei.179)
+    10. ~ei   = ~ei.207
+        ~si   = ~si.208
+        Er    = x.410^inv((~ei.207*~si.208))
+        z     = x.410^inv(~si.208)
+        z.1   = x.410^inv(~ei.207)
     
-    11. ~ei   = ~ei.180
-        ~si   = ~ei.180
-        Er    = x.354^(x.355*inv((~ei.180*x.356)))
-        z     = x.354^(x.355*inv(x.356))
-        z.1   = x.354^(x.355*inv(x.356))
+    11. ~ei   = ~ei.208
+        ~si   = ~ei.208
+        Er    = x.410^(x.411*inv((~ei.208*x.412)))
+        z     = x.410^(x.411*inv(x.412))
+        z.1   = x.410^(x.411*inv(x.412))
     
-    12. ~ei   = ~ei.180
-        ~si   = ~si.181
-        Er    = x.354^(x.355*inv((~si.181*x.356)))
-        z     = x.354^(~ei.180*x.355*inv((~si.181*x.356)))
-        z.1   = x.354^(x.355*inv(x.356))
+    12. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.410^(x.411*inv((~si.209*x.412)))
+        z     = x.410^(~ei.208*x.411*inv((~si.209*x.412)))
+        z.1   = x.410^(x.411*inv(x.412))
     
-    13. ~ei   = ~ei.180
-        ~si   = ~si.181
-        Er    = x.355^inv((~ei.180*~si.181*x.356))
-        z     = x.355^inv((~si.181*x.356))
-        z.1   = x.355^inv((~ei.180*x.356))
+    13. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^inv((~ei.208*~si.209*x.412))
+        z     = x.411^inv((~si.209*x.412))
+        z.1   = x.411^inv((~ei.208*x.412))
     
-    14. ~ei   = ~ei.180
-        ~si   = ~si.181
-        Er    = x.355^inv((~ei.180*x.356))
-        z     = x.355^inv(x.356)
-        z.1   = x.355^(~si.181*inv((~ei.180*x.356)))
+    14. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^inv((~ei.208*x.412))
+        z     = x.411^inv(x.412)
+        z.1   = x.411^(~si.209*inv((~ei.208*x.412)))
     
-    15. ~ei   = ~ei.180
-        ~si   = ~si.181
-        Er    = x.355^(x.356*inv(~ei.180))
-        z     = x.355^x.356
-        z.1   = x.355^(~si.181*x.356*inv(~ei.180))
+    15. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^(x.412*inv(~ei.208))
+        z     = x.411^x.412
+        z.1   = x.411^(~si.209*x.412*inv(~ei.208))
     
-    16. ~ei   = ~ei.180
-        ~si   = ~si.181
-        Er    = x.355^(x.356*inv((~ei.180*~si.181)))
-        z     = x.355^(x.356*inv(~si.181))
-        z.1   = x.355^(x.356*inv(~ei.180))
+    16. ~ei   = ~ei.208
+        ~si   = ~si.209
+        Er    = x.411^(x.412*inv((~ei.208*~si.209)))
+        z     = x.411^(x.412*inv(~si.209))
+        z.1   = x.411^(x.412*inv(~ei.208))
     
-    17. ~ei   = ~ei.181
-        ~si   = ~si.182
-        Er    = x.356^(x.357*inv((~ei.181*~si.182*x.358)))
-        z     = x.356^(x.357*inv((~si.182*x.358)))
-        z.1   = x.356^(x.357*inv((~ei.181*x.358)))
+    17. ~ei   = ~ei.209
+        ~si   = ~si.210
+        Er    = x.412^(x.413*inv((~ei.209*~si.210*x.414)))
+        z     = x.412^(x.413*inv((~si.210*x.414)))
+        z.1   = x.412^(x.413*inv((~ei.209*x.414)))
     
-    18. ~ei   = ~ei.181
-        ~si   = ~si.182
-        Er    = x.356^(x.357*inv((~ei.181*x.358)))
-        z     = x.356^(x.357*inv(x.358))
-        z.1   = x.356^(~si.182*x.357*inv((~ei.181*x.358)))
+    18. ~ei   = ~ei.209
+        ~si   = ~si.210
+        Er    = x.412^(x.413*inv((~ei.209*x.414)))
+        z     = x.412^(x.413*inv(x.414))
+        z.1   = x.412^(~si.210*x.413*inv((~ei.209*x.414)))
     
     19. Er    = DH_neutral
         z     = DH_neutral
@@ -940,6 +998,40 @@ rule (modulo E) R_Transport:
    [ ]
 
   /* has exactly the trivial AC variant */
+
+restriction Timestamp_Unique:
+  "∀ R pkI ts #i #j.
+    ((R_AcceptTs( R, pkI, ts ) @ #i) ∧ (R_AcceptTs( R, pkI, ts ) @ #j)) ⇒
+    (#i = #j)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ R pkI ts #i #j.
+    ((R_AcceptTs( R, pkI, ts ) @ #i) ∧ (R_AcceptTs( R, pkI, ts ) @ #j)) ⇒
+    (#i = #j)"
+  */
+
+restriction Timestamp_Monotonic:
+  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
+       (#t1 < #t2)) ∧
+      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
+     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
+    (#j < #i)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+    (((((I_SentTs( pkI, pkR, ts1 ) @ #t1) ∧
+        (I_SentTs( pkI, pkR, ts2 ) @ #t2)) ∧
+       (#t1 < #t2)) ∧
+      (R_AcceptTs( R, pkI, ts2 ) @ #i)) ∧
+     (R_AcceptTs( R, pkI, ts1 ) @ #j)) ⇒
+    (#j < #i)"
+  */
 
 lemma executable:
   exists-trace
@@ -1013,7 +1105,7 @@ solve( St_I_1( $I, $R, ~si, pkR, ~ei, ck3, hT3(pkR, 'g'^~ei, msgS, msgT)
                                  z.1),
                             ~psk),
                       'kempty')
-           ) @ #vk.3 )
+           ) @ #vk.5 )
       case c_kdf2a
       solve( !KU( kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1('ck0', 'g'^~ei),
                                                    'g'^(~ei*~s)),
@@ -1022,9 +1114,9 @@ solve( St_I_1( $I, $R, ~si, pkR, ~ei, ck3, hT3(pkR, 'g'^~ei, msgS, msgT)
                                   z),
                              z.1),
                         ~psk)
-             ) @ #vk.4 )
+             ) @ #vk.6 )
         case c_kdf3a
-        solve( !KU( ~psk ) @ #vk.7 )
+        solve( !KU( ~psk ) @ #vk.9 )
           case Reveal_Psk
           by contradiction /* from formulas */
         qed
@@ -1082,14 +1174,66 @@ guarded formula characterizing all counter-examples:
 */
 by sorry
 
+lemma two_honest_sessions_executable:
+  exists-trace
+  "∃ I R pkI pkR tkI1 tkR1 tkI2 tkR2 #i1 #j1 #i2 #j2.
+    (((((((I_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #i1) ∧
+          (R_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #j1)) ∧
+         (I_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #i2)) ∧
+        (R_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #j2)) ∧
+       (#j1 < #j2)) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ∧
+    (¬(∃ A B #r. RevealPsk( A, B ) @ #r))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ I R pkI pkR tkI1 tkR1 tkI2 tkR2 #i1 #j1 #i2 #j2.
+  (I_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #i1) ∧
+  (R_Done( I, R, pkI, pkR, tkI1, tkR1 ) @ #j1) ∧
+  (I_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #i2) ∧
+  (R_Done( I, R, pkI, pkR, tkI2, tkR2 ) @ #j2)
+ ∧
+  (#j1 < #j2) ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ A B #r. (RevealPsk( A, B ) @ #r) ⇒ ⊥)"
+*/
+by sorry
+
+lemma inj_agreement_responder_commit:
+  all-traces
+  "∀ I R pkI pkR tkI tkR ts #i.
+    ((((R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+       (R_AcceptTs( R, pkI, ts ) @ #i)) ∧
+      (¬(∃ #r. RevealLtk( I ) @ #r))) ∧
+     (¬(∃ #r. RevealLtk( R ) @ #r))) ⇒
+    (∃ #j.
+      ((I_SentTs( pkI, pkR, ts ) @ #j) ∧ (#j < #i)) ∧
+      (¬(∃ #i2. (R_AcceptTs( R, pkI, ts ) @ #i2) ∧ (¬(#i2 = #i)))))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ I R pkI pkR tkI tkR ts #i.
+  (R_Done( I, R, pkI, pkR, tkI, tkR ) @ #i) ∧
+  (R_AcceptTs( R, pkI, ts ) @ #i)
+ ∧
+  (∀ #r. (RevealLtk( I ) @ #r) ⇒ ⊥) ∧
+  (∀ #r. (RevealLtk( R ) @ #r) ⇒ ⊥) ∧
+  (∀ #j.
+    (I_SentTs( pkI, pkR, ts ) @ #j)
+   ⇒
+    ((¬(#j < #i)) ∨
+     (∃ #i2. (R_AcceptTs( R, pkI, ts ) @ #i2) ∧ ¬(#i2 = #i))))"
+*/
+by sorry
+
 /* All wellformedness checks were successful. */
 
 /*
 Generated from:
 Tamarin version 1.12.0
-Maude version 3.2 (unsupported)
-Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
-Compiled at: 2026-03-07 14:22:39.174278293 UTC
+Maude version 3.5.1
+Git revision: UNKNOWN, branch: UNKNOWN
+Compiled at: 2026-03-08 09:49:47.765662 UTC
 */
 
 end
@@ -1099,7 +1243,7 @@ summary of summaries:
 
 analyzed: 40_wireguard_state.spthy
 
-  processing time: 7.59s
+  processing time: 2.99s
   
   executable (exists-trace): analysis incomplete (1 steps)
   session_key_secrecy (all-traces): analysis incomplete (1 steps)
@@ -1107,5 +1251,9 @@ analyzed: 40_wireguard_state.spthy
   agreement_responder (all-traces): analysis incomplete (1 steps)
   kci_responder_commit (all-traces): analysis incomplete (1 steps)
   kci_responder_complete (all-traces): analysis incomplete (1 steps)
+  two_honest_sessions_executable (exists-trace): analysis incomplete (1 steps)
+  inj_agreement_responder_commit (all-traces): analysis incomplete (1 steps)
 
 ==============================================================================
+[runner] peak memory: 111 MB
+[runner] elapsed: 3 s

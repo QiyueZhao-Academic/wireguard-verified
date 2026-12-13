@@ -29,6 +29,17 @@ event InitiatorDone(G, G, key, key).
 event ResponderBegin(G, G, key, key).
 event ResponderDone(G, G, key, key).
 
+(* Per-peer TAI64N timestamp anti-replay check (WireGuard whitepaper §5.1).
+   Each Responder invocation draws a fresh session tag `rid` upon accepting
+   `tai64n` for peer pair `(Sr, Si)`; the restriction forbids two distinct
+   Responder sessions for the same peer pair from accepting the same
+   timestamp.  See docs/model-notes.md for the modelling assumptions.       *)
+event ResponderAcceptTs(G, G, bitstring, bitstring).
+
+restriction sr: G, si: G, ts: bitstring, r1: bitstring, r2: bitstring;
+  event(ResponderAcceptTs(sr, si, ts, r1))
+  && event(ResponderAcceptTs(sr, si, ts, r2)) ==> r1 = r2.
+
 (* Compromise is an explicit attacker-triggerable action rather than a
    built-in capability, so each query can state precisely which compromises
    it tolerates.                                                             *)
@@ -91,6 +102,8 @@ let Initiator(si: exponent, Si: G, Sr: G, psk: key) =
 
     (* ---- message 2 : handshake response, 92 B ---------------------------- *)
     in(net, (Er: G, msgEmpty: bitstring, mac1r: bitstring));
+    let (=mac1r) = mac(hash(concat(LABEL_MAC1, g2b(Si))),
+                       concat(g2b(Er), msgEmpty)) in
     let ck4 = kdf1(ck3, g2b(Er)) in
     let hi4 = hT4(Sr, Ei, msgStatic, msgTs, Er) in
     let ck5 = kdf1(ck4, k2b(dh(Er, ei))) in   (* ee = DH(ei, Er) *)
@@ -119,7 +132,15 @@ let Initiator(si: exponent, Si: G, Sr: G, psk: key) =
 (* ========================================================================== *)
 
 let Responder(sr: exponent, Sr: G, psk: key) =
+    (* Draw the per-session ephemeral scalar and anti-replay session tag before
+       the network input so ProVerif Skolemises them only over the replication
+       index rather than duplicating the received mac1/AEAD terms inside every
+       occurrence of er (semantically equivalent under !Responder).            *)
+    new er: exponent;
+    new rid: bitstring;
     in(net, (Ei: G, msgStatic: bitstring, msgTs: bitstring, mac1: bitstring));
+    let (=mac1) = mac(hash(concat(LABEL_MAC1, g2b(Sr))),
+                      concat(g2b(Ei), concat(msgStatic, msgTs))) in
 
     let ck1 = kdf1(CK0, g2b(Ei)) in
     let hr1 = hT1(Sr, Ei) in
@@ -139,10 +160,10 @@ let Responder(sr: exponent, Sr: G, psk: key) =
     let k2  = kdf2b(ck2, k2b(ss)) in
 
     let tai64n = aead_dec(k2, zero_nonce, msgTs, hr2) in
+    event ResponderAcceptTs(Sr, Si, tai64n, rid);
     let hr3 = hT3(Sr, Ei, msgStatic, msgTs) in
 
     (* ---- message 2 -------------------------------------------------------- *)
-    new er: exponent;
     let Er  = pk(er) in
     let ck4 = kdf1(ck3, g2b(Er)) in
     let hr4 = hT4(Sr, Ei, msgStatic, msgTs, Er) in

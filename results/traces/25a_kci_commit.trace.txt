@@ -1,0 +1,187 @@
+goal reachable: b-event(ResponderAcceptTs(pk(srB[]),pk(siA[]),tai64n_2,rid_1)) && attacker(tai64n_2) && attacker(Ei_2) -> event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))) && event(HonestPeer(pk(siA[])))
+Abbreviations:
+er_1 = er[!1 = @sid]
+rid_1 = rid[!1 = @sid]
+
+Derivation:
+Abbreviations:
+er_1 = er[!1 = @sid]
+rid_1 = rid[!1 = @sid]
+
+1. Event HonestPeer(pk(siA[])) may be executed at {6}.
+event(HonestPeer(pk(siA[]))).
+
+2. We assume as hypothesis that
+attacker(Ei_2).
+
+3. The message (pk(siA[]),pk(srB[]),srB[],psk[]) may be sent to the attacker at output {7}.
+attacker((pk(siA[]),pk(srB[]),srB[],psk[])).
+
+4. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 2-proj-4-tuple the attacker may obtain pk(srB[]).
+attacker(pk(srB[])).
+
+5. By 4, the attacker may know pk(srB[]).
+By 2, the attacker may know Ei_2.
+Using the function hT1 the attacker may obtain hT1(pk(srB[]),Ei_2).
+attacker(hT1(pk(srB[]),Ei_2)).
+
+6. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 1-proj-4-tuple the attacker may obtain pk(siA[]).
+attacker(pk(siA[])).
+
+7. By 6, the attacker may know pk(siA[]).
+Using the function g2b the attacker may obtain g2b(pk(siA[])).
+attacker(g2b(pk(siA[]))).
+
+8. Using the function zero_nonce the attacker may obtain zero_nonce.
+attacker(zero_nonce).
+
+9. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 3-proj-4-tuple the attacker may obtain srB[].
+attacker(srB[]).
+
+10. By 2, the attacker may know Ei_2.
+By 9, the attacker may know srB[].
+Using the function dh the attacker may obtain dh(Ei_2,srB[]).
+attacker(dh(Ei_2,srB[])).
+
+11. By 10, the attacker may know dh(Ei_2,srB[]).
+Using the function k2b the attacker may obtain k2b(dh(Ei_2,srB[])).
+attacker(k2b(dh(Ei_2,srB[]))).
+
+12. By 2, the attacker may know Ei_2.
+Using the function g2b the attacker may obtain g2b(Ei_2).
+attacker(g2b(Ei_2)).
+
+13. Using the function CK0 the attacker may obtain CK0.
+attacker(CK0).
+
+14. By 13, the attacker may know CK0.
+By 12, the attacker may know g2b(Ei_2).
+Using the function kdf1 the attacker may obtain kdf1(CK0,g2b(Ei_2)).
+attacker(kdf1(CK0,g2b(Ei_2))).
+
+15. By 14, the attacker may know kdf1(CK0,g2b(Ei_2)).
+By 11, the attacker may know k2b(dh(Ei_2,srB[])).
+Using the function kdf2b the attacker may obtain kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+attacker(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[])))).
+
+16. By 15, the attacker may know kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+By 8, the attacker may know zero_nonce.
+By 7, the attacker may know g2b(pk(siA[])).
+By 5, the attacker may know hT1(pk(srB[]),Ei_2).
+Using the function aead the attacker may obtain aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+attacker(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+
+17. By 4, the attacker may know pk(srB[]).
+By 2, the attacker may know Ei_2.
+By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+Using the function hT2 the attacker may obtain hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+attacker(hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+
+18. We assume as hypothesis that
+attacker(tai64n_2).
+
+19. By 6, the attacker may know pk(siA[]).
+By 9, the attacker may know srB[].
+Using the function dh the attacker may obtain dh(pk(siA[]),srB[]).
+attacker(dh(pk(siA[]),srB[])).
+
+20. By 19, the attacker may know dh(pk(siA[]),srB[]).
+Using the function k2b the attacker may obtain k2b(dh(pk(siA[]),srB[])).
+attacker(k2b(dh(pk(siA[]),srB[]))).
+
+21. By 14, the attacker may know kdf1(CK0,g2b(Ei_2)).
+By 11, the attacker may know k2b(dh(Ei_2,srB[])).
+Using the function kdf2a the attacker may obtain kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+attacker(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[])))).
+
+22. By 21, the attacker may know kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+By 20, the attacker may know k2b(dh(pk(siA[]),srB[])).
+Using the function kdf2b the attacker may obtain kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))).
+attacker(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[])))).
+
+23. By 22, the attacker may know kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))).
+By 8, the attacker may know zero_nonce.
+By 18, the attacker may know tai64n_2.
+By 17, the attacker may know hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+Using the function aead the attacker may obtain aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+attacker(aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+
+24. By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+By 23, the attacker may know aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+Using the function concat the attacker may obtain concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+attacker(concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+
+25. By 12, the attacker may know g2b(Ei_2).
+By 24, the attacker may know concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+Using the function concat the attacker may obtain concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+attacker(concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+
+26. By 4, the attacker may know pk(srB[]).
+Using the function g2b the attacker may obtain g2b(pk(srB[])).
+attacker(g2b(pk(srB[]))).
+
+27. Using the function LABEL_MAC1 the attacker may obtain LABEL_MAC1.
+attacker(LABEL_MAC1).
+
+28. By 27, the attacker may know LABEL_MAC1.
+By 26, the attacker may know g2b(pk(srB[])).
+Using the function concat the attacker may obtain concat(LABEL_MAC1,g2b(pk(srB[]))).
+attacker(concat(LABEL_MAC1,g2b(pk(srB[])))).
+
+29. By 28, the attacker may know concat(LABEL_MAC1,g2b(pk(srB[]))).
+Using the function hash the attacker may obtain hash(concat(LABEL_MAC1,g2b(pk(srB[])))).
+attacker(hash(concat(LABEL_MAC1,g2b(pk(srB[]))))).
+
+30. By 29, the attacker may know hash(concat(LABEL_MAC1,g2b(pk(srB[])))).
+By 25, the attacker may know concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+Using the function mac the attacker may obtain mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+attacker(mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))).
+
+31. By 2, the attacker may know Ei_2.
+By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+By 23, the attacker may know aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+By 30, the attacker may know mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+Using the function 4-tuple the attacker may obtain (Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))).
+attacker((Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))))).
+
+32. The message (Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))) that the attacker may have by 31 may be received at input {49}.
+The event ResponderAcceptTs(pk(srB[]),pk(siA[]),tai64n_2,rid_1) may be executed at {62}.
+So event ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY)) may be executed at {77}.
+event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))).
+
+33. By 32, event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))).
+By 1, event(HonestPeer(pk(siA[]))).
+The goals are reached, combined in the following fact:
+event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))) && event(HonestPeer(pk(siA[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new siA: exponent creating siA_1 at {1}
+
+new srB: exponent creating srB_1 at {3}
+
+new psk: key creating psk_3 at {5}
+
+event HonestPeer(pk(siA_1)) at {6} (goal)
+
+out(net, (~M,~M_1,~M_2,~M_3)) with ~M = pk(siA_1), ~M_1 = pk(srB_1), ~M_2 = srB_1, ~M_3 = psk_3 at {7}
+
+new er: exponent creating er_2 at {47} in copy a
+
+new rid: bitstring creating rid_2 at {48} in copy a
+
+in(net, (a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)))),mac(hash(concat(LABEL_MAC1,g2b(~M_1))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1))))))))) with aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)) = aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)), aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)))) = aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),zero_nonce,a_2,hT2(pk(srB_1),a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)))), mac(hash(concat(LABEL_MAC1,g2b(~M_1))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1))))))) = mac(hash(concat(LABEL_MAC1,g2b(pk(srB_1)))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),zero_nonce,a_2,hT2(pk(srB_1),a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1))))))) at {49} in copy a
+
+event ResponderAcceptTs(pk(srB_1),pk(siA_1),a_2,rid_2) at {62} in copy a
+
+event ResponderBegin(pk(siA_1),pk(srB_1),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY)) at {77} in copy a (goal)
+
+The event ResponderBegin(pk(siA_1),pk(srB_1),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY)) is executed at {77} in copy a.
+The event HonestPeer(pk(siA_1)) is executed at {6}.
+A trace has been found.
+RESULT event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> event(InitiatorBegin(si_1,sr_1)) is false.

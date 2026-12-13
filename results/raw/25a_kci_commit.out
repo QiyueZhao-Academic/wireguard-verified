@@ -1,3 +1,8 @@
+[runner] proverif -lib lib/primitives -lib lib/wireguard_core 25a_kci_commit.pv
+[runner] wall-clock budget: 300 s
+[runner] address-space cap: 2800000 kB requested, NOT ENFORCED (Darwin does not honour RLIMIT_AS); the wall-clock budget is the effective bound on this platform
+[runner] run: 2026-12-13T06:17:18Z on macOS 27.2.1
+[runner] ---- verifier output follows ----
 Linear part:
 dh(pk(x),y) = dh(pk(y),x)
 Completing equations...
@@ -10,166 +15,437 @@ Process 0 (that is, the initial process):
 {3}new srB: exponent;
 {4}let SB: G = pk(srB) in
 {5}new psk: key;
-{6}out(net, (SA,SB,srB));
+{6}event HonestPeer(SA);
+{7}out(net, (SA,SB,srB,psk));
 (
-    {7}let si: exponent = siA in
-    {8}let psk_1: key = psk in
-    {9}event InitiatorBegin(SA,SB);
-    {10}new ei: exponent;
-    {11}let Ei: G = pk(ei) in
-    {12}let ck1: key = kdf1(CK0,g2b(Ei)) in
-    {13}let hi1: bitstring = hT1(SB,Ei) in
-    {14}let es: key = dh(SB,ei) in
-    {15}let ck2: key = kdf2a(ck1,k2b(es)) in
-    {16}let k1: key = kdf2b(ck1,k2b(es)) in
-    {17}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
-    {18}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
-    {19}let ss: key = dh(SB,si) in
-    {20}let ck3: key = kdf2a(ck2,k2b(ss)) in
-    {21}let k2: key = kdf2b(ck2,k2b(ss)) in
-    {22}new tai64n: bitstring;
-    {23}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
-    {24}let hi3: bitstring = hT3(SB,Ei,msgStatic,msgTs) in
-    {25}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
-    {26}out(net, (Ei,msgStatic,msgTs,mac1));
-    {27}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
-    {28}let ck4: key = kdf1(ck3,g2b(Er)) in
-    {29}let hi4: bitstring = hT4(SB,Ei,msgStatic,msgTs,Er) in
-    {30}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
-    {31}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
-    {32}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
-    {33}let tau: key = kdf3b(ck6,k2b(psk_1)) in
-    {34}let k3: key = kdf3c(ck6,k2b(psk_1)) in
-    {35}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
-    {36}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
-    {37}let tkI: key = kdf2a(ck7,KEMPTY) in
-    {38}let tkR: key = kdf2b(ck7,KEMPTY) in
-    {39}event InitiatorDone(SA,SB,tkI,tkR);
-    {40}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
+    {8}!
+    {9}let si: exponent = siA in
+    {10}let psk_1: key = psk in
+    {11}event InitiatorBegin(SA,SB);
+    {12}new ei: exponent;
+    {13}let Ei: G = pk(ei) in
+    {14}let ck1: key = kdf1(CK0,g2b(Ei)) in
+    {15}let hi1: bitstring = hT1(SB,Ei) in
+    {16}let es: key = dh(SB,ei) in
+    {17}let ck2: key = kdf2a(ck1,k2b(es)) in
+    {18}let k1: key = kdf2b(ck1,k2b(es)) in
+    {19}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
+    {20}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
+    {21}let ss: key = dh(SB,si) in
+    {22}let ck3: key = kdf2a(ck2,k2b(ss)) in
+    {23}let k2: key = kdf2b(ck2,k2b(ss)) in
+    {24}new tai64n: bitstring;
+    {25}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
+    {26}let hi3: bitstring = hT3(SB,Ei,msgStatic,msgTs) in
+    {27}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
+    {28}out(net, (Ei,msgStatic,msgTs,mac1));
+    {29}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
+    {30}let =mac1r = mac(hash(concat(LABEL_MAC1,g2b(SA))),concat(g2b(Er),msgEmpty)) in
+    {31}let ck4: key = kdf1(ck3,g2b(Er)) in
+    {32}let hi4: bitstring = hT4(SB,Ei,msgStatic,msgTs,Er) in
+    {33}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
+    {34}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
+    {35}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
+    {36}let tau: key = kdf3b(ck6,k2b(psk_1)) in
+    {37}let k3: key = kdf3c(ck6,k2b(psk_1)) in
+    {38}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
+    {39}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
+    {40}let tkI: key = kdf2a(ck7,KEMPTY) in
+    {41}let tkR: key = kdf2b(ck7,KEMPTY) in
+    {42}event InitiatorDone(SA,SB,tkI,tkR);
+    {43}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
 ) | (
-    {41}!
-    {42}let sr: exponent = srB in
-    {43}let psk_2: key = psk in
-    {44}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
-    {45}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
-    {46}let hr1: bitstring = hT1(SB,Ei_1) in
-    {47}let es_1: key = dh(Ei_1,sr) in
-    {48}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
-    {49}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
-    {50}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
-    {51}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
-    {52}let ss_1: key = dh(Si,sr) in
-    {53}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
-    {54}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
-    {55}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
-    {56}let hr3: bitstring = hT3(SB,Ei_1,msgStatic_1,msgTs_1) in
-    {57}new er: exponent;
-    {58}let Er_1: G = pk(er) in
-    {59}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
-    {60}let hr4: bitstring = hT4(SB,Ei_1,msgStatic_1,msgTs_1,Er_1) in
-    {61}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
-    {62}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
-    {63}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
-    {64}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
-    {65}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
-    {66}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
-    {67}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
-    {68}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
-    {69}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
-    {70}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
-    {71}event ResponderBegin(Si,SB,tkI_1,tkR_1);
-    {72}out(net, (Er_1,msgEmpty_1,mac1r_1));
-    {73}in(net, ct: bitstring);
-    {74}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
-    {75}event ResponderDone(Si,SB,tkI_1,tkR_1);
-    {76}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
+    {44}!
+    {45}let sr: exponent = srB in
+    {46}let psk_2: key = psk in
+    {47}new er: exponent;
+    {48}new rid: bitstring;
+    {49}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
+    {50}let =mac1_1 = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei_1),concat(msgStatic_1,msgTs_1))) in
+    {51}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
+    {52}let hr1: bitstring = hT1(SB,Ei_1) in
+    {53}let es_1: key = dh(Ei_1,sr) in
+    {54}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
+    {55}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
+    {56}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
+    {57}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
+    {58}let ss_1: key = dh(Si,sr) in
+    {59}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
+    {60}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
+    {61}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
+    {62}event ResponderAcceptTs(SB,Si,tai64n_1,rid);
+    {63}let hr3: bitstring = hT3(SB,Ei_1,msgStatic_1,msgTs_1) in
+    {64}let Er_1: G = pk(er) in
+    {65}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
+    {66}let hr4: bitstring = hT4(SB,Ei_1,msgStatic_1,msgTs_1,Er_1) in
+    {67}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
+    {68}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
+    {69}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
+    {70}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
+    {71}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
+    {72}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
+    {73}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
+    {74}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
+    {75}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
+    {76}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
+    {77}event ResponderBegin(Si,SB,tkI_1,tkR_1);
+    {78}out(net, (Er_1,msgEmpty_1,mac1r_1));
+    {79}in(net, ct: bitstring);
+    {80}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
+    {81}event ResponderDone(Si,SB,tkI_1,tkR_1);
+    {82}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
 )
 
 --  Process 1 (that is, process 0, with let moved downwards):
 {1}new siA: exponent;
 {3}new srB: exponent;
 {5}new psk: key;
-{4}let SB: G = pk(srB) in
 {2}let SA: G = pk(siA) in
-{6}out(net, (SA,SB,srB));
+{6}event HonestPeer(SA);
+{4}let SB: G = pk(srB) in
+{7}out(net, (SA,SB,srB,psk));
 (
-    {9}event InitiatorBegin(SA,SB);
-    {10}new ei: exponent;
-    {22}new tai64n: bitstring;
-    {7}let si: exponent = siA in
-    {19}let ss: key = dh(SB,si) in
-    {14}let es: key = dh(SB,ei) in
-    {11}let Ei: G = pk(ei) in
-    {12}let ck1: key = kdf1(CK0,g2b(Ei)) in
-    {15}let ck2: key = kdf2a(ck1,k2b(es)) in
-    {21}let k2: key = kdf2b(ck2,k2b(ss)) in
-    {16}let k1: key = kdf2b(ck1,k2b(es)) in
-    {13}let hi1: bitstring = hT1(SB,Ei) in
-    {17}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
-    {18}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
-    {23}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
-    {25}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
-    {26}out(net, (Ei,msgStatic,msgTs,mac1));
-    {27}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
-    {20}let ck3: key = kdf2a(ck2,k2b(ss)) in
-    {28}let ck4: key = kdf1(ck3,g2b(Er)) in
-    {30}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
-    {31}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
-    {8}let psk_1: key = psk in
-    {33}let tau: key = kdf3b(ck6,k2b(psk_1)) in
-    {35}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
-    {34}let k3: key = kdf3c(ck6,k2b(psk_1)) in
-    {36}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
-    {32}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
-    {38}let tkR: key = kdf2b(ck7,KEMPTY) in
-    {37}let tkI: key = kdf2a(ck7,KEMPTY) in
-    {39}event InitiatorDone(SA,SB,tkI,tkR);
-    {40}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
+    {8}!
+    {11}event InitiatorBegin(SA,SB);
+    {12}new ei: exponent;
+    {24}new tai64n: bitstring;
+    {9}let si: exponent = siA in
+    {21}let ss: key = dh(SB,si) in
+    {16}let es: key = dh(SB,ei) in
+    {13}let Ei: G = pk(ei) in
+    {14}let ck1: key = kdf1(CK0,g2b(Ei)) in
+    {17}let ck2: key = kdf2a(ck1,k2b(es)) in
+    {23}let k2: key = kdf2b(ck2,k2b(ss)) in
+    {18}let k1: key = kdf2b(ck1,k2b(es)) in
+    {15}let hi1: bitstring = hT1(SB,Ei) in
+    {19}let msgStatic: bitstring = aead(k1,zero_nonce,g2b(SA),hi1) in
+    {20}let hi2: bitstring = hT2(SB,Ei,msgStatic) in
+    {25}let msgTs: bitstring = aead(k2,zero_nonce,tai64n,hi2) in
+    {27}let mac1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei),concat(msgStatic,msgTs))) in
+    {28}out(net, (Ei,msgStatic,msgTs,mac1));
+    {29}in(net, (Er: G,msgEmpty: bitstring,mac1r: bitstring));
+    {30}let =mac1r = mac(hash(concat(LABEL_MAC1,g2b(SA))),concat(g2b(Er),msgEmpty)) in
+    {22}let ck3: key = kdf2a(ck2,k2b(ss)) in
+    {31}let ck4: key = kdf1(ck3,g2b(Er)) in
+    {33}let ck5: key = kdf1(ck4,k2b(dh(Er,ei))) in
+    {34}let ck6: key = kdf1(ck5,k2b(dh(Er,si))) in
+    {10}let psk_1: key = psk in
+    {36}let tau: key = kdf3b(ck6,k2b(psk_1)) in
+    {38}let hi5: bitstring = hT5(SB,Ei,msgStatic,msgTs,Er,tau) in
+    {37}let k3: key = kdf3c(ck6,k2b(psk_1)) in
+    {39}let =EMPTY = aead_dec(k3,zero_nonce,msgEmpty,hi5) in
+    {35}let ck7: key = kdf3a(ck6,k2b(psk_1)) in
+    {41}let tkR: key = kdf2b(ck7,KEMPTY) in
+    {40}let tkI: key = kdf2a(ck7,KEMPTY) in
+    {42}event InitiatorDone(SA,SB,tkI,tkR);
+    {43}out(net, aead(tkI,zero_nonce,witnessI,EMPTY))
 ) | (
-    {41}!
-    {44}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
-    {42}let sr: exponent = srB in
-    {47}let es_1: key = dh(Ei_1,sr) in
-    {45}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
-    {49}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
-    {46}let hr1: bitstring = hT1(SB,Ei_1) in
-    {50}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
-    {52}let ss_1: key = dh(Si,sr) in
-    {48}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
-    {54}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
-    {51}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
-    {55}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
-    {57}new er: exponent;
-    {58}let Er_1: G = pk(er) in
-    {53}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
-    {59}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
-    {61}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
-    {62}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
-    {43}let psk_2: key = psk in
-    {63}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
-    {70}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
-    {69}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
-    {71}event ResponderBegin(Si,SB,tkI_1,tkR_1);
-    {64}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
-    {66}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
-    {65}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
-    {67}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
-    {68}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
-    {72}out(net, (Er_1,msgEmpty_1,mac1r_1));
-    {73}in(net, ct: bitstring);
-    {74}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
-    {75}event ResponderDone(Si,SB,tkI_1,tkR_1);
-    {76}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
+    {44}!
+    {47}new er: exponent;
+    {48}new rid: bitstring;
+    {49}in(net, (Ei_1: G,msgStatic_1: bitstring,msgTs_1: bitstring,mac1_1: bitstring));
+    {50}let =mac1_1 = mac(hash(concat(LABEL_MAC1,g2b(SB))),concat(g2b(Ei_1),concat(msgStatic_1,msgTs_1))) in
+    {45}let sr: exponent = srB in
+    {53}let es_1: key = dh(Ei_1,sr) in
+    {51}let ck1_1: key = kdf1(CK0,g2b(Ei_1)) in
+    {55}let k1_1: key = kdf2b(ck1_1,k2b(es_1)) in
+    {52}let hr1: bitstring = hT1(SB,Ei_1) in
+    {56}let g2b(Si: G) = aead_dec(k1_1,zero_nonce,msgStatic_1,hr1) in
+    {58}let ss_1: key = dh(Si,sr) in
+    {54}let ck2_1: key = kdf2a(ck1_1,k2b(es_1)) in
+    {60}let k2_1: key = kdf2b(ck2_1,k2b(ss_1)) in
+    {57}let hr2: bitstring = hT2(SB,Ei_1,msgStatic_1) in
+    {61}let tai64n_1: bitstring = aead_dec(k2_1,zero_nonce,msgTs_1,hr2) in
+    {62}event ResponderAcceptTs(SB,Si,tai64n_1,rid);
+    {64}let Er_1: G = pk(er) in
+    {59}let ck3_1: key = kdf2a(ck2_1,k2b(ss_1)) in
+    {65}let ck4_1: key = kdf1(ck3_1,g2b(Er_1)) in
+    {67}let ck5_1: key = kdf1(ck4_1,k2b(dh(Ei_1,er))) in
+    {68}let ck6_1: key = kdf1(ck5_1,k2b(dh(Si,er))) in
+    {46}let psk_2: key = psk in
+    {69}let ck7_1: key = kdf3a(ck6_1,k2b(psk_2)) in
+    {76}let tkR_1: key = kdf2b(ck7_1,KEMPTY) in
+    {75}let tkI_1: key = kdf2a(ck7_1,KEMPTY) in
+    {77}event ResponderBegin(Si,SB,tkI_1,tkR_1);
+    {70}let tau_1: key = kdf3b(ck6_1,k2b(psk_2)) in
+    {72}let hr5: bitstring = hT5(SB,Ei_1,msgStatic_1,msgTs_1,Er_1,tau_1) in
+    {71}let k3_1: key = kdf3c(ck6_1,k2b(psk_2)) in
+    {73}let msgEmpty_1: bitstring = aead(k3_1,zero_nonce,EMPTY,hr5) in
+    {74}let mac1r_1: bitstring = mac(hash(concat(LABEL_MAC1,g2b(Si))),concat(g2b(Er_1),msgEmpty_1)) in
+    {78}out(net, (Er_1,msgEmpty_1,mac1r_1));
+    {79}in(net, ct: bitstring);
+    {80}let pt: bitstring = aead_dec(tkI_1,zero_nonce,ct,EMPTY) in
+    {81}event ResponderDone(Si,SB,tkI_1,tkR_1);
+    {82}out(net, aead(tkR_1,zero_nonce,witnessR,EMPTY))
 )
 
--- Query event(ResponderBegin(si_1,sr_1,ki,kr)) ==> event(InitiatorBegin(si_1,sr_1)) in process 1.
+-- Restriction event(ResponderAcceptTs(sr_1,si_1,ts,r1)) && event(ResponderAcceptTs(sr_1,si_1,ts,r2)) ==> r1 = r2 in process 1.
+-- Query event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> event(InitiatorBegin(si_1,sr_1)) in process 1.
 Translating the process into Horn clauses...
 Completing...
-200 rules inserted. Base: 181 rules (47 with conclusion selected). Queue: 140 rules.
-400 rules inserted. Base: 323 rules (47 with conclusion selected). Queue: 166 rules.
-600 rules inserted. Base: 490 rules (66 with conclusion selected). Queue: 150 rules.
-800 rules inserted. Base: 638 rules (72 with conclusion selected). Queue: 152 rules.
-1000 rules inserted. Base: 742 rules (76 with conclusion selected). Queue: 204 rules.
-1200 rules inserted. Base: 836 rules (76 with conclusion selected). Queue: 289 rules.
-1400 rules inserted. Base: 886 rules (76 with conclusion selected). Queue: 368 rules.
-1600 rules inserted. Base: 911 rules (76 with conclusion selected). Queue: 428 rules.
+200 rules inserted. Base: 193 rules (49 with conclusion selected). Queue: 112 rules.
+400 rules inserted. Base: 360 rules (49 with conclusion selected). Queue: 153 rules.
+600 rules inserted. Base: 530 rules (49 with conclusion selected). Queue: 179 rules.
+800 rules inserted. Base: 664 rules (49 with conclusion selected). Queue: 179 rules.
+1000 rules inserted. Base: 785 rules (70 with conclusion selected). Queue: 174 rules.
+1200 rules inserted. Base: 851 rules (75 with conclusion selected). Queue: 162 rules.
+1400 rules inserted. Base: 947 rules (75 with conclusion selected). Queue: 208 rules.
+1600 rules inserted. Base: 992 rules (83 with conclusion selected). Queue: 209 rules.
+1800 rules inserted. Base: 1042 rules (83 with conclusion selected). Queue: 270 rules.
+2000 rules inserted. Base: 1136 rules (84 with conclusion selected). Queue: 416 rules.
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect x:exponent; attacker(pk(x)).
+2200 rules inserted. Base: 1039 rules (84 with conclusion selected). Queue: 409 rules.
+2400 rules inserted. Base: 1032 rules (87 with conclusion selected). Queue: 402 rules.
+2600 rules inserted. Base: 1073 rules (116 with conclusion selected). Queue: 389 rules.
+2800 rules inserted. Base: 1030 rules (122 with conclusion selected). Queue: 383 rules.
+3000 rules inserted. Base: 998 rules (127 with conclusion selected). Queue: 549 rules.
+3200 rules inserted. Base: 1028 rules (145 with conclusion selected). Queue: 579 rules.
+3400 rules inserted. Base: 1063 rules (151 with conclusion selected). Queue: 788 rules.
+3600 rules inserted. Base: 1100 rules (167 with conclusion selected). Queue: 847 rules.
+3800 rules inserted. Base: 1194 rules (214 with conclusion selected). Queue: 1108 rules.
+4000 rules inserted. Base: 1296 rules (271 with conclusion selected). Queue: 1338 rules.
+4200 rules inserted. Base: 1309 rules (284 with conclusion selected). Queue: 1325 rules.
+4400 rules inserted. Base: 1381 rules (349 with conclusion selected). Queue: 1261 rules.
+4600 rules inserted. Base: 1561 rules (515 with conclusion selected). Queue: 1084 rules.
+4800 rules inserted. Base: 1732 rules (677 with conclusion selected). Queue: 902 rules.
+5000 rules inserted. Base: 1884 rules (826 with conclusion selected). Queue: 735 rules.
+5200 rules inserted. Base: 1967 rules (904 with conclusion selected). Queue: 632 rules.
+5400 rules inserted. Base: 1988 rules (904 with conclusion selected). Queue: 634 rules.
+5600 rules inserted. Base: 1988 rules (904 with conclusion selected). Queue: 634 rules.
+5800 rules inserted. Base: 2039 rules (904 with conclusion selected). Queue: 690 rules.
+6000 rules inserted. Base: 2052 rules (904 with conclusion selected). Queue: 753 rules.
+6200 rules inserted. Base: 2058 rules (904 with conclusion selected). Queue: 795 rules.
+6400 rules inserted. Base: 2148 rules (904 with conclusion selected). Queue: 845 rules.
+6600 rules inserted. Base: 2176 rules (904 with conclusion selected). Queue: 892 rules.
+6800 rules inserted. Base: 2305 rules (1000 with conclusion selected). Queue: 845 rules.
+7000 rules inserted. Base: 2407 rules (1096 with conclusion selected). Queue: 785 rules.
+7200 rules inserted. Base: 2476 rules (1096 with conclusion selected). Queue: 928 rules.
+7400 rules inserted. Base: 2615 rules (1192 with conclusion selected). Queue: 947 rules.
+7600 rules inserted. Base: 2642 rules (1214 with conclusion selected). Queue: 915 rules.
+7800 rules inserted. Base: 2827 rules (1399 with conclusion selected). Queue: 721 rules.
+8000 rules inserted. Base: 2940 rules (1444 with conclusion selected). Queue: 743 rules.
+8200 rules inserted. Base: 2989 rules (1444 with conclusion selected). Queue: 780 rules.
+8400 rules inserted. Base: 3097 rules (1553 with conclusion selected). Queue: 667 rules.
+8600 rules inserted. Base: 3136 rules (1582 with conclusion selected). Queue: 638 rules.
+8800 rules inserted. Base: 3143 rules (1582 with conclusion selected). Queue: 638 rules.
+9000 rules inserted. Base: 3145 rules (1582 with conclusion selected). Queue: 638 rules.
+9200 rules inserted. Base: 3169 rules (1588 with conclusion selected). Queue: 606 rules.
+9400 rules inserted. Base: 3174 rules (1588 with conclusion selected). Queue: 599 rules.
+9600 rules inserted. Base: 3183 rules (1588 with conclusion selected). Queue: 596 rules.
+9800 rules inserted. Base: 3209 rules (1588 with conclusion selected). Queue: 585 rules.
+10000 rules inserted. Base: 3220 rules (1588 with conclusion selected). Queue: 582 rules.
+10200 rules inserted. Base: 3245 rules (1588 with conclusion selected). Queue: 566 rules.
+10400 rules inserted. Base: 3285 rules (1596 with conclusion selected). Queue: 539 rules.
+10600 rules inserted. Base: 3339 rules (1596 with conclusion selected). Queue: 471 rules.
+10800 rules inserted. Base: 3399 rules (1596 with conclusion selected). Queue: 394 rules.
+11000 rules inserted. Base: 3576 rules (1596 with conclusion selected). Queue: 231 rules.
+11200 rules inserted. Base: 3728 rules (1599 with conclusion selected). Queue: 57 rules.
+11400 rules inserted. Base: 3867 rules (1628 with conclusion selected). Queue: 59 rules.
+11600 rules inserted. Base: 4022 rules (1628 with conclusion selected). Queue: 56 rules.
+11800 rules inserted. Base: 4141 rules (1628 with conclusion selected). Queue: 49 rules.
+Starting query event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> event(InitiatorBegin(si_1,sr_1))
+200 rules inserted. Base: 200 rules (0 with conclusion selected). Queue: 391 rules.
+400 rules inserted. Base: 400 rules (0 with conclusion selected). Queue: 191 rules.
+600 rules inserted. Base: 497 rules (78 with conclusion selected). Queue: 25 rules.
+goal reachable: b-event(ResponderAcceptTs(pk(srB[]),pk(siA[]),tai64n_2,rid_1)) && attacker(tai64n_2) && attacker(Ei_2) -> event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))) && event(HonestPeer(pk(siA[])))
+Abbreviations:
+er_1 = er[!1 = @sid]
+rid_1 = rid[!1 = @sid]
+
+Derivation:
+Abbreviations:
+er_1 = er[!1 = @sid]
+rid_1 = rid[!1 = @sid]
+
+1. Event HonestPeer(pk(siA[])) may be executed at {6}.
+event(HonestPeer(pk(siA[]))).
+
+2. We assume as hypothesis that
+attacker(Ei_2).
+
+3. The message (pk(siA[]),pk(srB[]),srB[],psk[]) may be sent to the attacker at output {7}.
+attacker((pk(siA[]),pk(srB[]),srB[],psk[])).
+
+4. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 2-proj-4-tuple the attacker may obtain pk(srB[]).
+attacker(pk(srB[])).
+
+5. By 4, the attacker may know pk(srB[]).
+By 2, the attacker may know Ei_2.
+Using the function hT1 the attacker may obtain hT1(pk(srB[]),Ei_2).
+attacker(hT1(pk(srB[]),Ei_2)).
+
+6. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 1-proj-4-tuple the attacker may obtain pk(siA[]).
+attacker(pk(siA[])).
+
+7. By 6, the attacker may know pk(siA[]).
+Using the function g2b the attacker may obtain g2b(pk(siA[])).
+attacker(g2b(pk(siA[]))).
+
+8. Using the function zero_nonce the attacker may obtain zero_nonce.
+attacker(zero_nonce).
+
+9. By 3, the attacker may know (pk(siA[]),pk(srB[]),srB[],psk[]).
+Using the function 3-proj-4-tuple the attacker may obtain srB[].
+attacker(srB[]).
+
+10. By 2, the attacker may know Ei_2.
+By 9, the attacker may know srB[].
+Using the function dh the attacker may obtain dh(Ei_2,srB[]).
+attacker(dh(Ei_2,srB[])).
+
+11. By 10, the attacker may know dh(Ei_2,srB[]).
+Using the function k2b the attacker may obtain k2b(dh(Ei_2,srB[])).
+attacker(k2b(dh(Ei_2,srB[]))).
+
+12. By 2, the attacker may know Ei_2.
+Using the function g2b the attacker may obtain g2b(Ei_2).
+attacker(g2b(Ei_2)).
+
+13. Using the function CK0 the attacker may obtain CK0.
+attacker(CK0).
+
+14. By 13, the attacker may know CK0.
+By 12, the attacker may know g2b(Ei_2).
+Using the function kdf1 the attacker may obtain kdf1(CK0,g2b(Ei_2)).
+attacker(kdf1(CK0,g2b(Ei_2))).
+
+15. By 14, the attacker may know kdf1(CK0,g2b(Ei_2)).
+By 11, the attacker may know k2b(dh(Ei_2,srB[])).
+Using the function kdf2b the attacker may obtain kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+attacker(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[])))).
+
+16. By 15, the attacker may know kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+By 8, the attacker may know zero_nonce.
+By 7, the attacker may know g2b(pk(siA[])).
+By 5, the attacker may know hT1(pk(srB[]),Ei_2).
+Using the function aead the attacker may obtain aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+attacker(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+
+17. By 4, the attacker may know pk(srB[]).
+By 2, the attacker may know Ei_2.
+By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+Using the function hT2 the attacker may obtain hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+attacker(hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+
+18. We assume as hypothesis that
+attacker(tai64n_2).
+
+19. By 6, the attacker may know pk(siA[]).
+By 9, the attacker may know srB[].
+Using the function dh the attacker may obtain dh(pk(siA[]),srB[]).
+attacker(dh(pk(siA[]),srB[])).
+
+20. By 19, the attacker may know dh(pk(siA[]),srB[]).
+Using the function k2b the attacker may obtain k2b(dh(pk(siA[]),srB[])).
+attacker(k2b(dh(pk(siA[]),srB[]))).
+
+21. By 14, the attacker may know kdf1(CK0,g2b(Ei_2)).
+By 11, the attacker may know k2b(dh(Ei_2,srB[])).
+Using the function kdf2a the attacker may obtain kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+attacker(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[])))).
+
+22. By 21, the attacker may know kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))).
+By 20, the attacker may know k2b(dh(pk(siA[]),srB[])).
+Using the function kdf2b the attacker may obtain kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))).
+attacker(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[])))).
+
+23. By 22, the attacker may know kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))).
+By 8, the attacker may know zero_nonce.
+By 18, the attacker may know tai64n_2.
+By 17, the attacker may know hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))).
+Using the function aead the attacker may obtain aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+attacker(aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+
+24. By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+By 23, the attacker may know aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+Using the function concat the attacker may obtain concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+attacker(concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+
+25. By 12, the attacker may know g2b(Ei_2).
+By 24, the attacker may know concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))).
+Using the function concat the attacker may obtain concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+attacker(concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+
+26. By 4, the attacker may know pk(srB[]).
+Using the function g2b the attacker may obtain g2b(pk(srB[])).
+attacker(g2b(pk(srB[]))).
+
+27. Using the function LABEL_MAC1 the attacker may obtain LABEL_MAC1.
+attacker(LABEL_MAC1).
+
+28. By 27, the attacker may know LABEL_MAC1.
+By 26, the attacker may know g2b(pk(srB[])).
+Using the function concat the attacker may obtain concat(LABEL_MAC1,g2b(pk(srB[]))).
+attacker(concat(LABEL_MAC1,g2b(pk(srB[])))).
+
+29. By 28, the attacker may know concat(LABEL_MAC1,g2b(pk(srB[]))).
+Using the function hash the attacker may obtain hash(concat(LABEL_MAC1,g2b(pk(srB[])))).
+attacker(hash(concat(LABEL_MAC1,g2b(pk(srB[]))))).
+
+30. By 29, the attacker may know hash(concat(LABEL_MAC1,g2b(pk(srB[])))).
+By 25, the attacker may know concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))).
+Using the function mac the attacker may obtain mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+attacker(mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))).
+
+31. By 2, the attacker may know Ei_2.
+By 16, the attacker may know aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)).
+By 23, the attacker may know aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))).
+By 30, the attacker may know mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))).
+Using the function 4-tuple the attacker may obtain (Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))).
+attacker((Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2))))))))).
+
+32. The message (Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))),mac(hash(concat(LABEL_MAC1,g2b(pk(srB[])))),concat(g2b(Ei_2),concat(aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),zero_nonce,tai64n_2,hT2(pk(srB[]),Ei_2,aead(kdf2b(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),zero_nonce,g2b(pk(siA[])),hT1(pk(srB[]),Ei_2)))))))) that the attacker may have by 31 may be received at input {49}.
+The event ResponderAcceptTs(pk(srB[]),pk(siA[]),tai64n_2,rid_1) may be executed at {62}.
+So event ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY)) may be executed at {77}.
+event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))).
+
+33. By 32, event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))).
+By 1, event(HonestPeer(pk(siA[]))).
+The goals are reached, combined in the following fact:
+event(ResponderBegin(pk(siA[]),pk(srB[]),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(Ei_2)),k2b(dh(Ei_2,srB[]))),k2b(dh(pk(siA[]),srB[]))),g2b(pk(er_1))),k2b(dh(Ei_2,er_1))),k2b(dh(pk(siA[]),er_1))),k2b(psk[])),KEMPTY))) && event(HonestPeer(pk(siA[]))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new siA: exponent creating siA_1 at {1}
+
+new srB: exponent creating srB_1 at {3}
+
+new psk: key creating psk_3 at {5}
+
+event HonestPeer(pk(siA_1)) at {6} (goal)
+
+out(net, (~M,~M_1,~M_2,~M_3)) with ~M = pk(siA_1), ~M_1 = pk(srB_1), ~M_2 = srB_1, ~M_3 = psk_3 at {7}
+
+new er: exponent creating er_2 at {47} in copy a
+
+new rid: bitstring creating rid_2 at {48} in copy a
+
+in(net, (a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)))),mac(hash(concat(LABEL_MAC1,g2b(~M_1))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1))))))))) with aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)) = aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)), aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)))) = aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),zero_nonce,a_2,hT2(pk(srB_1),a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)))), mac(hash(concat(LABEL_MAC1,g2b(~M_1))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),k2b(dh(~M,~M_2))),zero_nonce,a_2,hT2(~M_1,a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,~M_2))),zero_nonce,g2b(~M),hT1(~M_1,a_1))))))) = mac(hash(concat(LABEL_MAC1,g2b(pk(srB_1)))),concat(g2b(a_1),concat(aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1)),aead(kdf2b(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),zero_nonce,a_2,hT2(pk(srB_1),a_1,aead(kdf2b(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),zero_nonce,g2b(pk(siA_1)),hT1(pk(srB_1),a_1))))))) at {49} in copy a
+
+event ResponderAcceptTs(pk(srB_1),pk(siA_1),a_2,rid_2) at {62} in copy a
+
+event ResponderBegin(pk(siA_1),pk(srB_1),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY)) at {77} in copy a (goal)
+
+The event ResponderBegin(pk(siA_1),pk(srB_1),kdf2a(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY),kdf2b(kdf3a(kdf1(kdf1(kdf1(kdf2a(kdf2a(kdf1(CK0,g2b(a_1)),k2b(dh(a_1,srB_1))),k2b(dh(pk(siA_1),srB_1))),g2b(pk(er_2))),k2b(dh(a_1,er_2))),k2b(dh(pk(siA_1),er_2))),k2b(psk_3)),KEMPTY)) is executed at {77} in copy a.
+The event HonestPeer(pk(siA_1)) is executed at {6}.
+A trace has been found.
+RESULT event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> event(InitiatorBegin(si_1,sr_1)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query(ies):
+ - Query event(ResponderBegin(si_1,sr_1,ki,kr)) && event(HonestPeer(si_1)) ==> event(InitiatorBegin(si_1,sr_1)) is false.
+Associated restriction(s):
+ - Restriction event(ResponderAcceptTs(sr_1,si_1,ts,r1)) && event(ResponderAcceptTs(sr_1,si_1,ts,r2)) ==> r1 = r2 in process 1.
+
+--------------------------------------------------------------
+
+[runner] peak memory: 66 MB
+[runner] elapsed: 83 s

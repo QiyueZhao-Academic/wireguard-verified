@@ -58,6 +58,15 @@ KILL_MARKER = "[runner] killed:"
 # `elapsed_s` field of results/results.json; the two must change together.
 ELAPSED_MARKER = "[runner] elapsed:"
 
+# Peak resident memory of the largest process the invocation ran, appended
+# next to the elapsed line.  The report quotes it, so a claim such as "every
+# query stayed under N MB" is read from the run rather than remembered.
+# collect_results.py reads this prefix into `peak_mb`; the two change together.
+PEAK_MARKER = "[runner] peak memory:"
+
+# Header line naming the run (see _run_id).
+RUN_MARKER = "[runner] run:"
+
 # Exit status used when the verifier binary is not installed.  Distinct from
 # any status the verifier itself can return, so the Makefile can tell "tool
 # absent" apart from "tool ran and disagreed".
@@ -95,8 +104,48 @@ def _memory_note(mem_kb: int) -> str:
     return f"address-space cap: {mem_kb} kB (RLIMIT_AS, enforced)"
 
 
+def _peak_mb() -> int | None:
+    """Peak RSS, in MB, of the largest child process waited for so far.
+
+    Each runner invocation runs exactly one verifier, so this is that
+    verifier's peak (for Tamarin, the larger of tamarin-prover and the maude
+    processes it starts).  getrusage reports bytes on Darwin and kilobytes on
+    Linux.
+    """
+    try:
+        rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    except (OSError, ValueError, AttributeError):
+        return None
+    if rss <= 0:
+        return None
+    div = 1024 * 1024 if platform.system() == "Darwin" else 1024
+    return max(1, round(rss / div))
+
+
+def _run_id(root: Path) -> str:
+    """The run this invocation belongs to, as recorded by record_env.py.
+
+    `make verify` writes results/environment.json before the first prover
+    starts.  Copying its start time into every output file ties each result to
+    the machine and tool versions recorded there, so files left over from an
+    earlier run or from another machine can be told apart.
+    """
+    try:
+        import json
+        env = json.loads((root / "results" / "environment.json").read_text())
+        if env.get("system") != platform.system():
+            # The record describes another machine, e.g. the one that produced
+            # the results shipped with the repository.  Claiming it would
+            # credit that machine with this machine's numbers.
+            return ("unrecorded (results/environment.json describes another "
+                    "machine; run `make verify`)")
+        return f"{env['started_utc']} on {env['os']}"
+    except Exception:
+        return "unrecorded (run `make verify` to record the environment)"
+
+
 def run(label: str, out: Path, cwd: Path, timeout: int, mem_kb: int,
-        cmd: list[str]) -> int:
+        cmd: list[str], run_id: str = "unrecorded") -> int:
     """Run `cmd`, capturing everything into `out`. Returns a process status."""
     if shutil.which(cmd[0]) is None:
         print(f"  {label:<32} skipped -- {cmd[0]} is not on PATH")
@@ -114,6 +163,7 @@ def run(label: str, out: Path, cwd: Path, timeout: int, mem_kb: int,
         fh.write(f"[runner] {' '.join(cmd)}\n")
         fh.write(f"[runner] wall-clock budget: {timeout} s\n")
         fh.write(f"[runner] {_memory_note(mem_kb)}\n")
+        fh.write(f"{RUN_MARKER} {run_id}\n")
         fh.write("[runner] ---- verifier output follows ----\n")
         fh.flush()
 
@@ -130,6 +180,7 @@ def run(label: str, out: Path, cwd: Path, timeout: int, mem_kb: int,
             verdict = f"budget exhausted at {timeout}s"
 
     elapsed = int(time.time() - started)
+    peak = _peak_mb()
 
     # Appended after the handle is closed so these lines are the last words of
     # the file whatever the verifier left in its buffers.  The kill marker must
@@ -140,9 +191,12 @@ def run(label: str, out: Path, cwd: Path, timeout: int, mem_kb: int,
         if status is None:
             fh.write(f"\n{KILL_MARKER} wall-clock budget of {timeout} s "
                      f"exhausted; recorded as non-terminating\n")
+        if peak is not None:
+            fh.write(f"{PEAK_MARKER} {peak} MB\n")
         fh.write(f"{ELAPSED_MARKER} {elapsed} s\n")
 
-    print(f"  {label:<32} {elapsed:>4}s  {verdict}")
+    mem = f"  {peak:>5} MB" if peak is not None else ""
+    print(f"  {label:<32} {elapsed:>4}s{mem}  {verdict}")
     return 0 if status in (0, None) else status
 
 
@@ -182,7 +236,8 @@ def main() -> int:
     root = Path(__file__).resolve().parent.parent
     cwd = args.cwd if args.cwd.is_absolute() else root / args.cwd
     out = args.out if args.out.is_absolute() else root / args.out
-    return run(args.label, out, cwd, args.timeout, args.mem_kb, cmd)
+    return run(args.label, out, cwd, args.timeout, args.mem_kb, cmd,
+               _run_id(root))
 
 
 if __name__ == "__main__":

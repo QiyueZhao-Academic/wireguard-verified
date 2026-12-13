@@ -75,7 +75,8 @@ rule I_1:
       m1   = mac(hT1('mac1', pkR), <Ei, msgS, msgT>)
   in
     [ Fr(~ei), Fr(~ts), !Ltk($I, ~si), !Pk($R, pkR) ]
-  --[ I_Begin($I, $R, pkI, pkR) ]->
+  --[ I_Begin($I, $R, pkI, pkR)
+    , I_SentTs(pkI, pkR, ~ts) ]->
     [ Out(<Ei, msgS, msgT, m1>)
     , St_I_1($I, $R, ~si, pkR, ~ei, ck3, hh3) ]
 
@@ -107,16 +108,19 @@ rule R_1:
       tau  = kdf3b(ck6, psk)
       k3   = kdf3c(ck6, psk)
       hh5  = hT5(pkR, Ei, msgS, msgT, Er, tau)
+      m1   = mac(hT1('mac1', pkR), <Ei, msgS, msgT>)
       msgE = aead(k3, 'empty', hh5)
+      m1r  = mac(hT1('mac1', pkI), <Er, msgE>)
       tkI  = kdf2a(ck7, 'kempty')
       tkR  = kdf2b(ck7, 'kempty')
   in
     [ Fr(~er), !Ltk($R, ~sr), !Pk($I, pkI), !Psk($I, $R, psk)
     , In(<Ei, msgS, msgT, m1>) ]
   --[ R_Done($I, $R, pkI, pkR, tkI, tkR)
+    , R_AcceptTs($R, pkI, ts)
     , SessionKey($R, tkI), SessionKey($R, tkR)
     , UsesPsk($I, $R) ]->
-    [ Out(<Er, msgE>)
+    [ Out(<Er, msgE, m1r>)
     , !Session_R($I, $R, tkI, tkR) ]
 
 /* --- initiator completes ------------------------------------------------ */
@@ -132,12 +136,13 @@ rule I_2:
       k3   = kdf3c(ck6, psk)
       hh5  = hT5(pkR, Ei, msgS, msgT, Er, tau)
       msgE = aead(k3, 'empty', hh5)
+      m1r  = mac(hT1('mac1', pkI), <Er, msgE>)
       tkI  = kdf2a(ck7, 'kempty')
       tkR  = kdf2b(ck7, 'kempty')
   in
     [ St_I_1($I, $R, ~si, pkR, ~ei, ck3, hT3(pkR, Ei, msgS, msgT))
     , !Psk($I, $R, psk)
-    , In(<Er, msgE>) ]
+    , In(<Er, msgE, m1r>) ]
   --[ I_Done($I, $R, pkI, pkR, tkI, tkR)
     , SessionKey($I, tkI), SessionKey($I, tkR) ]->
     [ !Session_I($I, $R, tkI, tkR) ]
@@ -157,6 +162,26 @@ rule R_Transport:
     [ !Session_R($I, $R, tkI, tkR), In(aead(tkI, m, 'transport')) ]
   --[ R_Complete($I, $R, tkI, tkR) ]->
     [ ]
+
+/* ===== Per-peer timestamp anti-replay & monotonicity (Whitepaper §5.1) === */
+
+/* Each peer's TAI64N timestamp accepted by a responder must be strictly
+   greater than the greatest previously accepted timestamp from that peer:
+   (1) No timestamp value may be accepted twice by the same responder for the
+       same initiator static public key (blocks exact replay).
+   (2) If an initiator issued ts1 strictly before ts2, once the responder
+       accepts ts2 it must reject any subsequent arrival of the older ts1
+       (blocks out-of-order replay of older initiations).
+   See docs/model-notes.md for the modelling assumptions in both provers. */
+restriction Timestamp_Unique:
+  "All R pkI ts #i #j.
+      R_AcceptTs(R, pkI, ts) @ i & R_AcceptTs(R, pkI, ts) @ j ==> #i = #j"
+
+restriction Timestamp_Monotonic:
+  "All R pkI pkR ts1 ts2 #t1 #t2 #i #j.
+      I_SentTs(pkI, pkR, ts1) @ t1 & I_SentTs(pkI, pkR, ts2) @ t2 & #t1 < #t2
+    & R_AcceptTs(R, pkI, ts2) @ i & R_AcceptTs(R, pkI, ts1) @ j
+    ==> #j < #i"
 
 /* ===== Lemmas ============================================================ */
 
@@ -209,9 +234,8 @@ lemma agreement_responder:
    Can the attacker make the responder commit key material for a session it
    attributes to the honest initiator?
 
-   ProVerif does not terminate on this query within the documented budget
-   (see expectations.yaml, P6a), which is the clearest single instance of the
-   division of labour argued in docs/tool-comparison.md. */
+   ProVerif (P6a, 25a_kci_commit.pv) now reaches the same verdict for the
+   same reason; see docs/tool-comparison.md. */
 lemma kci_responder_commit:
   "All I R pkI pkR tkI tkR #i.
       R_Done(I, R, pkI, pkR, tkI, tkR) @ i
@@ -232,5 +256,39 @@ lemma kci_responder_complete:
       R_Complete(I, R, tkI, tkR) @ i
     & not (Ex #r. RevealLtk(I) @ r)
    ==> (Ex pkI pkR #j. I_Begin(I, R, pkI, pkR) @ j & j < i)"
+
+/* S0b -- non-vacuity sanity for mac1/mac1r and timestamp restrictions:
+   the same honest pair (I, R) can still complete two consecutive sessions. */
+lemma two_honest_sessions_executable:
+  exists-trace
+  "Ex I R pkI pkR tkI1 tkR1 tkI2 tkR2 #i1 #j1 #i2 #j2.
+      I_Done(I, R, pkI, pkR, tkI1, tkR1) @ i1
+    & R_Done(I, R, pkI, pkR, tkI1, tkR1) @ j1
+    & I_Done(I, R, pkI, pkR, tkI2, tkR2) @ i2
+    & R_Done(I, R, pkI, pkR, tkI2, tkR2) @ j2
+    & #j1 < #j2
+    & not (Ex #r. RevealLtk(I) @ r)
+    & not (Ex #r. RevealLtk(R) @ r)
+    & not (Ex A B #r. RevealPsk(A, B) @ r)"
+
+/* S5b -- first-message injective agreement at responder commitment (R_Done),
+   counterpart to ProVerif P5d (24d_inj_begin.pv).  Without Timestamp_Unique,
+   an unprivileged attacker can replay one honest Message 1 to trigger R_Done
+   repeatedly with fresh ephemeral keys. */
+lemma inj_agreement_responder_commit:
+  "All I R pkI pkR tkI tkR ts #i.
+      R_Done(I, R, pkI, pkR, tkI, tkR) @ i
+    & R_AcceptTs(R, pkI, ts) @ i
+    & not (Ex #r. RevealLtk(I) @ r)
+    & not (Ex #r. RevealLtk(R) @ r)
+   ==> (Ex #j. I_SentTs(pkI, pkR, ts) @ j & j < i
+        & not (Ex #i2. R_AcceptTs(R, pkI, ts) @ i2 & not (#i2 = #i)))"
+
+/* No S5c lemma.  An earlier revision proved `ts_monotonic_responder`, but its
+   formula was identical to the Timestamp_Monotonic restriction above, so
+   Tamarin "verified" it in 2 steps by quoting the assumption back (deleting
+   the restriction makes it falsified).  Timestamp monotonicity is therefore a
+   modelling ASSUMPTION of this theory, documented in docs/model-notes.md,
+   not a verified property, and it is not counted among the results. */
 
 end
